@@ -239,6 +239,17 @@ Einige Systeme aus dem Konzept sind im Meilenstein-Abschnitt nicht genannt. Vors
 | Tastenbelegung | WASD, Maus, Shift rennen, Leertaste springen, E benutzen/aufheben, linke Maus Gegenstand verwenden, G ablegen, F ein-/aussteigen, Tab Handy, M Karte, B Bau-Modus, R Radio, F5 speichern, F9 laden, Esc Menü |
 | Namen | Code Englisch, Spieltexte Deutsch in `Assets/Data/texts/de.json` (keine Texte im Code) |
 
-## 8. Nächster Schritt
+## 8. Aktueller Stand
 
-M0 starten: Unity-Projekt anlegen, Pakete einbinden, Assembly-Definitionen und Batchmode-Testlauf einrichten, danach Uhr, Geld und Bedürfnisse mit Tests.
+M0 ist abgenommen und in `main`. M1 läuft auf dem Branch `m1-das-hq`. Testkette: `Tools/unity.sh all` (Setup, Tests, Build; der Unity Hub muss laufen, er liefert die Lizenz).
+
+**M1 fertig (wartet auf Spieltest):**
+- Transporter fahren, Sprit, Unfallschaden, Tankstelle, Werkstatt
+- Aufträge über das Handy (Tab): Angebote, Fristen, Strafen, Kundenruf, Pakete tragen, ein- und ausladen, Leuchtsäulen und Auftragsanzeige
+
+**M1 offen, in dieser Reihenfolge:**
+1. Halle kaufen, putzen, renovieren
+2. Straßennetz, größere Karte, große Karte und Minimap mit Route (ersetzt die Luftlinie in `DistanceKm`)
+3. NPC-Gespräche (~30 Stränge)
+4. Tutorial-Aufgabenliste, Grundgeräusche, Radio
+5. Balance: Halle nach etwa 1,5 h erreichbar

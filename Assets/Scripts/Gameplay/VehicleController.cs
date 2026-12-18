@@ -19,6 +19,7 @@ namespace Gruenderzeit.Gameplay
         [SerializeField] Transform[] wheelVisuals = new Transform[4];
         [SerializeField] Transform driverSeat;
         [SerializeField] Transform[] exitPoints;
+        [SerializeField] float cargoDoorZ = -1.2f;
 
         /// <summary>Das Fahrzeug, in dem der Spieler gerade sitzt.</summary>
         public static VehicleController Driven { get; private set; }
@@ -62,7 +63,6 @@ namespace Gruenderzeit.Gameplay
         void Start()
         {
             var def = Def;
-            body.mass = (float)def.MassKg;
             body.centerOfMass = new Vector3(0f, (float)def.CenterOfMassHeight, 0f);
             Game.SimulationReplaced += RestorePose;
             Game.BeforeSave += StorePose;
@@ -79,8 +79,34 @@ namespace Gruenderzeit.Gameplay
 
         // ---------- Ein- und Aussteigen ----------
 
-        public string GetPrompt(Interactor i) => Occupied ? null : Game.T("prompt.enter_vehicle");
-        public void Interact(Interactor i) => Enter(i.Player);
+        /// <summary>Hinter der Hinterachse steht man am Laderaum.</summary>
+        bool AtCargoDoor(Interactor i) => transform.InverseTransformPoint(i.Player.transform.position).z < cargoDoorZ;
+
+        public string GetPrompt(Interactor i)
+        {
+            if (Occupied) return null;
+            if (JobParcel.HeldBy(i) != null) return Game.T("prompt.load");
+            int cargo = Game.Sim.CargoCount(vehicleId);
+            return cargo > 0 && i.Held == null && AtCargoDoor(i) ? Game.T("prompt.unload", cargo) : Game.T("prompt.enter_vehicle");
+        }
+
+        public void Interact(Interactor i)
+        {
+            var parcel = JobParcel.HeldBy(i);
+            if (parcel != null)
+            {
+                var loaded = Game.Sim.LoadParcel(parcel.JobId, vehicleId);
+                if (loaded.Success) i.RemoveHeld();
+                Game.Show(loaded);
+            }
+            else if (i.Held == null && Game.Sim.CargoCount(vehicleId) > 0 && AtCargoDoor(i))
+            {
+                var unloaded = Game.Sim.UnloadParcel(vehicleId, transform.position.x, transform.position.z, out var jobId);
+                if (unloaded.Success) i.TryHold(JobParcel.Spawn(jobId));
+                Game.Show(unloaded);
+            }
+            else Enter(i.Player);
+        }
 
         public void Enter(PlayerController player)
         {
@@ -152,19 +178,21 @@ namespace Gruenderzeit.Gameplay
                 Enter(player);
             }
             var kb = Keyboard.current;
-            if (Driven == this && !Game.Paused && kb != null && kb.fKey.wasPressedThisFrame) Exit();
+            if (Driven == this && !Game.InputBlocked && kb != null && kb.fKey.wasPressedThisFrame) Exit();
         }
 
         void FixedUpdate()
         {
             var def = Def;
+            float mass = (float)(def.MassKg + Game.Sim.CargoKg(vehicleId)); // Ladung macht träge
+            if (!Mathf.Approximately(body.mass, mass)) body.mass = mass;
             SpeedKmh = Vector3.Dot(body.linearVelocity, transform.forward) * 3.6f;
 
             float throttle = 0f, steerInput = 0f;
             bool handbrake = false;
             var kb = Keyboard.current;
             if (testInput) { throttle = testThrottle; steerInput = testSteer; }
-            else if (Occupied && !Game.Paused && kb != null)
+            else if (Occupied && !Game.InputBlocked && kb != null)
             {
                 if (kb.wKey.isPressed) throttle += 1f;
                 if (kb.sKey.isPressed) throttle -= 1f;

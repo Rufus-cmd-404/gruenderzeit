@@ -15,7 +15,7 @@ namespace Gruenderzeit.UI
         [SerializeField] StyleSheet styleSheet;
         [SerializeField] Interactor interactor;
 
-        Label dayLabel, timeLabel, moneyLabel, promptLabel, toastLabel, nightLabel, speedLabel;
+        Label dayLabel, timeLabel, moneyLabel, promptLabel, toastLabel, nightLabel, speedLabel, jobsLabel;
         VisualElement hungerFill, thirstFill, energyFill, menuOverlay, vehiclePanel, fuelFill, conditionFill;
         float toastUntil;
 
@@ -42,6 +42,9 @@ namespace Gruenderzeit.UI
             fuelFill = NeedRow(vehiclePanel, "hud.fuel", new Color(0.95f, 0.8f, 0.3f));
             conditionFill = NeedRow(vehiclePanel, "hud.condition", new Color(0.6f, 0.75f, 0.85f));
             Add(vehiclePanel, new Label(Game.T("hud.exit_hint")), "label-small");
+
+            var jobs = Add(root, new VisualElement(), "panel", "jobs");
+            jobsLabel = Add(jobs, new Label(), "label-small");
 
             Add(root, new VisualElement(), "crosshair");
             promptLabel = Add(root, new Label(), "prompt");
@@ -101,9 +104,30 @@ namespace Gruenderzeit.UI
                 SetNeed(conditionFill, v.Condition * 100.0);
             }
 
+            jobsLabel.text = JobsText();
             promptLabel.text = interactor.Prompt ?? "";
             nightLabel.style.display = Game.Sim.IsDayOver ? DisplayStyle.Flex : DisplayStyle.None;
             if (Time.unscaledTime > toastUntil) toastLabel.text = "";
+        }
+
+        /// <summary>Oben rechts: nächster Schritt je Auftrag mit Entfernung und Restzeit.</summary>
+        string JobsText()
+        {
+            var sim = Game.Sim;
+            if (sim.State.Jobs.Active.Count == 0) return Game.T("hud.phone_hint");
+            var sb = new System.Text.StringBuilder();
+            foreach (var job in sim.State.Jobs.Active)
+            {
+                var target = sim.NextLocation(job);
+                if (sb.Length > 0) sb.Append("\n\n");
+                sb.Append(job.AtPickup > 0
+                    ? Game.T("hud.job_pickup", sim.LocationName(target.Id), job.AtPickup)
+                    : Game.T("hud.job_deliver", sim.LocationName(target.Id), job.Delivered, job.ItemCount));
+                var p = interactor.transform.position;
+                float meters = Vector2.Distance(new Vector2(p.x, p.z), new Vector2((float)target.X, (float)target.Z));
+                sb.Append('\n').Append(Game.T("hud.job_target", Mathf.RoundToInt(meters), PhoneController.RemainingText(job)));
+            }
+            return sb.ToString();
         }
 
         void OnMessage(string text)

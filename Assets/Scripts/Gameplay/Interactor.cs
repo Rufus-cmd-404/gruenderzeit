@@ -26,7 +26,7 @@ namespace Gruenderzeit.Gameplay
         {
             Prompt = null;
             Target = null;
-            if (Game.Paused) return;
+            if (Game.InputBlocked) return;
 
             var target = FindTarget();
             Target = target;
@@ -93,6 +93,13 @@ namespace Gruenderzeit.Gameplay
         {
             if (Held == null || string.IsNullOrEmpty(Held.ItemId)) return;
             Game.Show(Game.Sim.ConsumeItem(Held.ItemId));
+            RemoveHeld();
+        }
+
+        /// <summary>Gegenstand aus der Hand entfernen (verbraucht, eingeladen, abgegeben).</summary>
+        public void RemoveHeld()
+        {
+            if (Held == null) return;
             Destroy(Held.gameObject);
             Held = null;
         }

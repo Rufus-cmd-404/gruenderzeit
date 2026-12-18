@@ -45,6 +45,8 @@ namespace Gruenderzeit.EditorTools
             var dataFiles = System.Array.ConvertAll(AssetDatabase.FindAssets("t:TextAsset", new[] { "Assets/Data" }),
                 g => (Object)AssetDatabase.LoadAssetAtPath<TextAsset>(AssetDatabase.GUIDToAssetPath(g)));
             SetArray(game, "dataFiles", dataFiles);
+            Set(game, "parcelTemplate", BuildParcelTemplate());
+            BuildLocations();
 
             var interactor = BuildPlayer(new Vector3(0f, 0f, 2f));
 
@@ -53,6 +55,12 @@ namespace Gruenderzeit.EditorTools
             var hudController = hud.AddComponent<HudController>();
             Set(hudController, "styleSheet", AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Hud.uss"));
             Set(hudController, "interactor", interactor);
+
+            var phone = new GameObject("Phone");
+            var phoneDoc = phone.AddComponent<UIDocument>();
+            phoneDoc.panelSettings = panel;
+            phoneDoc.sortingOrder = 1;
+            Set(phone.AddComponent<PhoneController>(), "styleSheet", AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Hud.uss"));
 
             if (hud.GetComponent<UIDocument>().panelSettings == null) throw new System.InvalidOperationException("HUD ohne PanelSettings");
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -354,6 +362,70 @@ namespace Gruenderzeit.EditorTools
             AssetDatabase.CreateAsset(ps, PanelSettingsPath);
             AssetDatabase.SaveAssets();
             return ps;
+        }
+
+        static GameObject BuildParcelTemplate()
+        {
+            var parcel = Box("ParcelTemplate", null, Vector3.zero, new Vector3(0.4f, 0.3f, 0.3f), Mat("Parcel", new Color(0.74f, 0.58f, 0.36f)));
+            parcel.AddComponent<Rigidbody>().mass = 5f;
+            Set(parcel.AddComponent<Pickup>(), "nameKey", "object.parcel");
+            parcel.AddComponent<JobParcel>();
+            parcel.SetActive(false);
+            return parcel;
+        }
+
+        /// <summary>Graubox-Gebäude mit Abgabestelle für jede Adresse aus locations.json.</summary>
+        static void BuildLocations()
+        {
+            var data = Simulation.GameData.Load(name =>
+                File.ReadAllText(Directory.GetFiles("Assets/Data", name + ".json", SearchOption.AllDirectories)[0]));
+            var parent = new GameObject("Locations").transform;
+            foreach (var l in data.Locations.Locations)
+            {
+                bool home = l.Kind == Simulation.LocationKind.Home;
+                var root = new GameObject(l.Id).transform;
+                root.SetParent(parent, false);
+                root.position = new Vector3((float)l.X, 0f, (float)l.Z);
+                float side = l.BuildingSide;
+                var size = home ? new Vector3(8f, 4f, 6f) : new Vector3(11f, 5.5f, 8f);
+                var wall = home ? Mat("HomeWall", new Color(0.78f, 0.74f, 0.66f)) : Mat("BusinessWall", new Color(0.5f, 0.56f, 0.62f));
+                float center = side * (1.2f + size.z / 2f);
+                Box("Building", root, new Vector3(0f, size.y / 2f, center), size, wall);
+                Box("Roof", root, new Vector3(0f, size.y + 0.15f, center), new Vector3(size.x + 0.5f, 0.3f, size.z + 0.5f), Mat("RoofTiles", default));
+                Box("Door", root, new Vector3(1.6f, 1.05f, side * 1.18f), new Vector3(1f, 2.1f, 0.1f), Mat("Wood", default));
+
+                var point = Box("Counter", root, new Vector3(0f, 0.5f, side * 0.6f), new Vector3(1.2f, 1f, 0.6f), Mat("Counter", default));
+                point.name = "JobPoint";
+                // Skalierung auf ein eigenes Objekt legen, damit Schild und Leuchtsäule nicht verzerrt werden
+                var holder = new GameObject("JobPoint_" + l.Id).transform;
+                holder.SetParent(root, false);
+                point.transform.SetParent(holder, true);
+
+                var label = new GameObject("Sign").AddComponent<TextMesh>();
+                label.transform.SetParent(holder, false);
+                label.transform.localPosition = new Vector3(0f, 2.8f, side * 1.1f);
+                label.transform.localRotation = Quaternion.Euler(0f, side > 0 ? 0f : 180f, 0f);
+                label.text = data.Texts.Get("location." + l.Id);
+                label.anchor = TextAnchor.MiddleCenter;
+                label.fontSize = 64;
+                label.characterSize = 0.08f;
+                label.color = home ? new Color(0.1f, 0.1f, 0.12f) : Color.white;
+
+                var beacon = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                beacon.name = "Beacon";
+                Object.DestroyImmediate(beacon.GetComponent<Collider>());
+                beacon.transform.SetParent(holder, false);
+                beacon.transform.localPosition = new Vector3(0f, 12f, 0f);
+                beacon.transform.localScale = new Vector3(0.35f, 9f, 0.35f);
+                var beaconRenderer = beacon.GetComponent<Renderer>();
+                beaconRenderer.sharedMaterial = Mat("Beacon", new Color(1f, 0.8f, 0.15f));
+                beaconRenderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                beacon.SetActive(false);
+
+                var jobPoint = holder.gameObject.AddComponent<JobPoint>();
+                Set(jobPoint, "locationId", l.Id);
+                Set(jobPoint, "beacon", beacon);
+            }
         }
 
         static void BuildGasStation(Vector3 origin)

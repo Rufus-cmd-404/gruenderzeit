@@ -16,15 +16,23 @@ namespace Gruenderzeit.Gameplay
         [SerializeField] TextAsset[] dataFiles;
         [SerializeField] DifficultyLevel startDifficulty = DifficultyLevel.Normal;
 
+        /// <summary>Inaktive Vorlage für Auftragspakete (siehe JobParcel.Spawn).</summary>
+        [SerializeField] GameObject parcelTemplate;
+
+        public GameObject ParcelTemplate => parcelTemplate;
         public GameData Data { get; private set; }
         public GameSimulation Sim { get; private set; }
         public bool Paused { get; private set; }
+        public bool PhoneOpen { get; private set; }
+        /// <summary>Menü oder Handy offen: Figur und Fahrzeug reagieren nicht auf Eingaben.</summary>
+        public bool InputBlocked => Paused || PhoneOpen;
 
         /// <summary>Kurze Meldungen für das HUD.</summary>
         public event Action<string> Message;
         /// <summary>Neues Spiel oder Spielstand geladen; Welt-Objekte setzen sich zurück.</summary>
         public event Action SimulationReplaced;
         public event Action<bool> PausedChanged;
+        public event Action<bool> PhoneChanged;
         /// <summary>Vor dem Speichern: Welt-Objekte schreiben ihre Position in den Spielstand.</summary>
         public event Action BeforeSave;
 
@@ -45,7 +53,12 @@ namespace Gruenderzeit.Gameplay
             var kb = Keyboard.current;
             if (kb != null)
             {
-                if (kb.escapeKey.wasPressedThisFrame) SetPaused(!Paused);
+                if (kb.escapeKey.wasPressedThisFrame)
+                {
+                    if (PhoneOpen) SetPhoneOpen(false);
+                    else SetPaused(!Paused);
+                }
+                if (kb.tabKey.wasPressedThisFrame && !Paused) SetPhoneOpen(!PhoneOpen);
                 if (kb.f5Key.wasPressedThisFrame) SaveGame();
                 if (kb.f9Key.wasPressedThisFrame) LoadGame();
             }
@@ -64,16 +77,37 @@ namespace Gruenderzeit.Gameplay
 
         public void SetPaused(bool paused)
         {
+            if (paused) SetPhoneOpen(false);
             Paused = paused;
-            Cursor.lockState = paused ? CursorLockMode.None : CursorLockMode.Locked;
-            Cursor.visible = paused;
+            UpdateCursor();
             PausedChanged?.Invoke(paused);
+        }
+
+        /// <summary>Das Handy hält die Zeit nicht an.</summary>
+        public void SetPhoneOpen(bool open)
+        {
+            PhoneOpen = open;
+            UpdateCursor();
+            PhoneChanged?.Invoke(open);
+        }
+
+        void UpdateCursor()
+        {
+            Cursor.lockState = InputBlocked ? CursorLockMode.None : CursorLockMode.Locked;
+            Cursor.visible = InputBlocked;
+        }
+
+        void ReplaceSimulation(GameSimulation sim)
+        {
+            if (Sim != null) Sim.Notice -= Show;
+            Sim = sim;
+            Sim.Notice += Show;
+            SimulationReplaced?.Invoke();
         }
 
         public void StartNewGame(DifficultyLevel level, bool announce = true)
         {
-            Sim = GameSimulation.NewGame(Data, level, (ulong)DateTime.UtcNow.Ticks);
-            SimulationReplaced?.Invoke();
+            ReplaceSimulation(GameSimulation.NewGame(Data, level, (ulong)DateTime.UtcNow.Ticks));
             if (announce) Show(T("msg.new_game", T("difficulty." + level.ToString().ToLowerInvariant())));
         }
 
@@ -93,8 +127,7 @@ namespace Gruenderzeit.Gameplay
             if (!File.Exists(SavePath)) { Show(T("msg.no_save")); return; }
             try
             {
-                Sim = GameSimulation.LoadFromJson(Data, File.ReadAllText(SavePath));
-                SimulationReplaced?.Invoke();
+                ReplaceSimulation(GameSimulation.LoadFromJson(Data, File.ReadAllText(SavePath)));
                 Show(T("msg.loaded"));
             }
             catch (Exception e)

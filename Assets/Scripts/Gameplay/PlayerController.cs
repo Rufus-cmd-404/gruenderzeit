@@ -96,7 +96,7 @@ namespace Gruenderzeit.Gameplay
 
         void Update()
         {
-            if (Game.Paused) return;
+            if (Game.InputBlocked) return;
             var kb = Keyboard.current;
             var mouse = Mouse.current;
             if (kb == null || mouse == null) return;

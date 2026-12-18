@@ -22,7 +22,7 @@ namespace Gruenderzeit.Tests
         [UnityTest]
         public IEnumerator Hud_IsBuilt()
         {
-            var doc = Object.FindFirstObjectByType<UIDocument>();
+            var doc = Object.FindFirstObjectByType<Gruenderzeit.UI.HudController>().GetComponent<UIDocument>();
             Assert.IsNotNull(doc.panelSettings, "UIDocument ohne PanelSettings");
             Assert.Greater(doc.rootVisualElement.childCount, 3, "HUD-Elemente fehlen");
             yield break;
