@@ -1,0 +1,9 @@
+{
+  "name": "Gruenderzeit.Editor",
+  "rootNamespace": "Gruenderzeit.EditorTools",
+  "references": ["Gruenderzeit.Simulation", "Gruenderzeit.Gameplay", "Gruenderzeit.UI"],
+  "includePlatforms": ["Editor"],
+  "overrideReferences": false,
+  "autoReferenced": false,
+  "noEngineReferences": false
+}
