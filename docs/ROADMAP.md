@@ -100,6 +100,7 @@ Einige Systeme aus dem Konzept sind im Meilenstein-Abschnitt nicht genannt. Vors
 - HQ: Halle kaufen, putzen (Wischmopp, Müllsäcke, Flecken) und renovieren (spachteln, streichen, Licht); Fortschritt in der Simulation.
 - Radio im Transporter: Senderliste über Radio-Browser-API, Stream-Wiedergabe, eingebauter Ersatzsender.
 - Tutorial-Aufgabenliste mit den ersten Schritten.
+- Grundgeräusche (vorgezogen aus M6): Schritte je Boden (Gras, Asphalt, Holz), Umgebung (Vögel, Stadt), Aufheben, Kaufen, Essen/Trinken, Motor/Bremse/Unfall. Quellen: Car & Transportation Sounds, Kenney Audio (CC0), Freesound (CC0). Eigene `SoundLibrary` mit IDs in `Assets/Data/sounds.json`.
 - Tests: Job-Lebenszyklus, Fristen, Strafen, Spritverbrauch, Schadensberechnung, Gesprächsauswahl nach Bedingungen, Platzhalter-Ersetzung.
 - **Spielbar, wenn:** Vom Start mit 500 USD lassen sich in etwa 1,5 Stunden Jobs fahren, die Halle kaufen und vollständig renovieren.
 
@@ -197,6 +198,8 @@ Einige Systeme aus dem Konzept sind im Meilenstein-Abschnitt nicht genannt. Vors
 | Car & Transportation Sounds | Fahrzeug-Sounds | ✅ | https://assetstore.unity.com/packages/audio/sound-fx/car-and-transportation-sounds-collection-322871 |
 | European Forests – Realistic Trees | Bäume | ✅ | https://assetstore.unity.com/packages/3d/vegetation/trees/european-forests-realistic-trees-229716 |
 | WasteOvergrowth (Müll) | Putzen, Dreck (Stil prüfen: eher stylized) | ✅ | https://assetstore.unity.com/packages/3d/environments/wasteovergrowth-comprehensive-trash-and-waste-pack-290387 |
+| Cardboard Boxes with Tape | Pakete, Kartons (realistisch, PBR) | ✅ | https://assetstore.unity.com/packages/3d/props/cardboard-boxes-with-tape-305511 |
+| Industrial Set v3.0 (modular) | HQ-Halle, Paketzentrum (Stil prüfen: Low-Poly) | ✅ | https://assetstore.unity.com/packages/3d/environments/industrial/rpg-fps-game-assets-for-pc-mobile-industrial-set-v3-0-101429 |
 
 **Platzhalter mit Vorbehalt** (URP unbekannt, nach Import mit Render Pipeline Converter prüfen):
 
@@ -205,8 +208,12 @@ Einige Systeme aus dem Konzept sind im Meilenstein-Abschnitt nicht genannt. Vors
 | Town Houses Pack (2016) | Wohnhäuser | https://assetstore.unity.com/packages/3d/environments/urban/town-houses-pack-42717 |
 | Furnished Cabin | Innenraum Haus der Mutter | https://assetstore.unity.com/packages/3d/environments/urban/furnished-cabin-71426 |
 | Van (2014) | Transporter-Platzhalter, vermutlich ohne Innenraum | https://assetstore.unity.com/packages/3d/vehicles/van-22061 |
+| Yughues Free Bushes | Büsche | https://assetstore.unity.com/packages/3d/vegetation/plants/yughues-free-bushes-13168 |
+| Rocks FREE pack | Steine, Deko | https://assetstore.unity.com/packages/3d/props/exterior/rocks-free-pack-98219 |
+| American Sedans (Low-Poly) | geparkte Autos als Kulisse | https://assetstore.unity.com/packages/3d/vehicles/land/american-sedans-taxi-police-classic-317900 |
+| POLYGON Office Building (2018) | Bürogebäude, erst ab M4/M5 | https://assetstore.unity.com/packages/3d/environments/urban/polygon-office-building-82282 |
 
-**Verworfen:** EasyRoads3D (eigenes Straßennetz), Procedural Building Builder, Free Plane Tree (nur HDRP), Bus/Tram (nur Built-in), Hatchback and Sedan (Comic-Stil), City Street Skyboxes, Terrain Textures Pack (ambientCG reicht), Simple City Pack und Building Constructor (Low-Poly), o3n UMA Races (nur Built-in, braucht UMA 3). Figuren: Starter-Assets-Figur, NPCs ab M3 über Mixamo.
+**Verworfen:** EasyRoads3D (eigenes Straßennetz), Procedural Building Builder, Free Plane Tree (nur HDRP), Bus/Tram (nur Built-in), Hatchback and Sedan (Comic-Stil), City Street Skyboxes, Terrain Textures Pack (ambientCG reicht), Simple City Pack und Building Constructor (Low-Poly), o3n UMA Races (nur Built-in, braucht UMA 3). Unity Warehouse (nur HDRP), Apartment Kit (nur Built-in), Simple Ambulance Van (Comic-Stil, alt). Figuren: Starter-Assets-Figur, NPCs ab M3 über Mixamo.
 
 ### Asset-Quellen (nur kostenlos)
 - Unity Asset Store – Filter „Free Assets“ + Render Pipeline „URP“
