@@ -177,6 +177,7 @@ namespace Gruenderzeit.EditorTools
         static Interactor BuildPlayer(Vector3 pos)
         {
             var player = new GameObject("Player");
+            player.layer = 2; // Ignore Raycast: eigener Körper darf den Blickstrahl nicht blockieren
             player.transform.position = pos;
             var cc = player.AddComponent<CharacterController>();
             cc.height = 1.8f;

@@ -28,6 +28,36 @@ namespace Gruenderzeit.Tests
             yield break;
         }
 
+        static Interactor AimFrom(Vector3 eye, Vector3 lookAt)
+        {
+            var interactor = Object.FindFirstObjectByType<Interactor>();
+            var cc = interactor.GetComponentInParent<CharacterController>();
+            cc.enabled = false;
+            cc.transform.position = eye - new Vector3(0f, 1.65f, 0f);
+            cc.enabled = true;
+            interactor.transform.LookAt(lookAt);
+            Physics.SyncTransforms();
+            return interactor;
+        }
+
+        [UnityTest]
+        public IEnumerator Aiming_HitsWholeObjects_EdgesAndSmallItems()
+        {
+            yield return new WaitForSeconds(0.5f); // Kartons zur Ruhe kommen lassen
+            // knapp neben dem Sandwich (12 cm neben der Mitte)
+            Assert.IsInstanceOf<ShopItemDisplay>(AimFrom(new Vector3(10.7f, 1.65f, 7.6f), new Vector3(10.82f, 1.08f, 8.6f)).FindTarget());
+            // Bettkante aus 2 m
+            Assert.IsInstanceOf<Bed>(AimFrom(new Vector3(-15.5f, 1.65f, 12f), new Vector3(-17.1f, 0.55f, 12.7f)).FindTarget());
+            // Seitenwand des Transporters, hinterer Bereich, aus 2,6 m
+            Assert.IsInstanceOf<InfoInteractable>(AimFrom(new Vector3(3.2f, 1.65f, -7.6f), new Vector3(1f, 1f, -8.8f)).FindTarget());
+            // Kartonkante am Boden
+            Assert.IsInstanceOf<Pickup>(AimFrom(new Vector3(3f, 1.65f, -2.6f), new Vector3(3.2f, 0.45f, -3.85f)).FindTarget());
+            // eigener Körper blockiert nie (Blick steil nach unten auf den Karton)
+            Assert.IsInstanceOf<Pickup>(AimFrom(new Vector3(3f, 1.65f, -3.4f), new Vector3(3f, 0.3f, -4f)).FindTarget());
+            // durch die Hauswand: nichts
+            Assert.IsNull(AimFrom(new Vector3(-17.6f, 1.65f, 15.8f), new Vector3(-17.6f, 0.6f, 13.6f)).FindTarget());
+        }
+
         [UnityTest]
         public IEnumerator Kiosk_AimShowsPrompt_AndBuyPutsItemInHand()
         {

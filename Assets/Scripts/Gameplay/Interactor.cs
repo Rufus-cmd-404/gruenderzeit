@@ -6,23 +6,27 @@ namespace Gruenderzeit.Gameplay
     /// <summary>Hängt an der Kamera: Blickstrahl, E = benutzen, linke Maus = Gegenstand verwenden, G = ablegen.</summary>
     public sealed class Interactor : MonoBehaviour
     {
-        [SerializeField] float reach = 2.5f;
+        [SerializeField] float reach = 3f;
+        [SerializeField] float assistRadius = 0.15f;
         [SerializeField] Transform handAnchor;
+
+        /// <summary>Wie weit der dicke Suchstrahl hinter dem ersten Treffer noch greifen darf (nicht durch Wände).</summary>
+        const float AssistDepth = 0.3f;
 
         public Pickup Held { get; private set; }
         public string Prompt { get; private set; }
+        public IInteractable Target { get; private set; }
 
         GameManager Game => GameManager.Instance;
 
         void Update()
         {
             Prompt = null;
+            Target = null;
             if (Game.Paused) return;
 
-            IInteractable target = null;
-            if (Physics.Raycast(transform.position, transform.forward, out var hit, reach, ~0, QueryTriggerInteraction.Ignore))
-                target = hit.collider.GetComponentInParent<IInteractable>();
-            if (target is Pickup p && p == Held) target = null;
+            var target = FindTarget();
+            Target = target;
 
             if (target != null) Prompt = target.GetPrompt(this);
             else if (Held != null)
@@ -36,6 +40,41 @@ namespace Gruenderzeit.Gameplay
             if (kb.eKey.wasPressedThisFrame && target != null) target.Interact(this);
             if (mouse.leftButton.wasPressedThisFrame) UseHeld();
             if (kb.gKey.wasPressedThisFrame) Drop();
+        }
+
+        /// <summary>
+        /// Der Spieler liegt auf der Ebene "Ignore Raycast" (DefaultRaycastLayers schließt sie aus),
+        /// sonst blockiert der eigene Körper den Strahl.
+        /// Erst ein genauer Strahl. Trifft er nichts Benutzbares, hilft ein dicker Suchstrahl, damit auch kleine
+        /// Gegenstände leicht zu treffen sind. Der Suchstrahl darf nur knapp hinter den ersten Treffer greifen.
+        /// </summary>
+        public IInteractable FindTarget()
+        {
+            Vector3 origin = transform.position, dir = transform.forward;
+            float limit = reach;
+            if (Physics.Raycast(origin, dir, out var hit, reach, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            {
+                var direct = Usable(hit.collider);
+                if (direct != null) return direct;
+                limit = Mathf.Min(reach, hit.distance + AssistDepth);
+            }
+
+            IInteractable best = null;
+            float bestDist = float.MaxValue;
+            foreach (var h in Physics.SphereCastAll(origin, assistRadius, dir, limit, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            {
+                var candidate = Usable(h.collider);
+                if (candidate == null || h.distance <= 0f || h.distance >= bestDist) continue;
+                best = candidate;
+                bestDist = h.distance;
+            }
+            return best;
+        }
+
+        IInteractable Usable(Collider c)
+        {
+            var i = c.GetComponentInParent<IInteractable>();
+            return i is Pickup p && p == Held ? null : i;
         }
 
         public bool TryHold(Pickup pickup)
