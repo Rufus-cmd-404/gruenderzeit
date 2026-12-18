@@ -45,16 +45,24 @@ namespace Gruenderzeit.Simulation
                 Finance = new Finance { BalanceCents = d.StartMoneyCents },
                 Needs = new PlayerNeeds { Hunger = n.StartValue, Thirst = n.StartValue, Energy = n.StartValue },
             };
+            state.Reputation.Customers = data.Jobs.StartReputation;
+            AddStartVehicle(data, state);
+            var sim = new GameSimulation(data, state);
+            sim.FillOffers();
+            return sim;
+        }
+
+        static void AddStartVehicle(GameData data, GameState state)
+        {
             var start = data.Balance.Start;
             var vehicle = data.Vehicles.Find(start.VehicleDefinitionId);
             state.Vehicles.Add(new VehicleState
             {
                 Id = start.VehicleInstanceId,
                 DefinitionId = vehicle.Id,
-                Condition = d.VanStartCondition,
+                Condition = data.Difficulty.Get(state.Difficulty).VanStartCondition,
                 FuelLiters = vehicle.TankLiters * start.FuelRatio,
             });
-            return new GameSimulation(data, state);
         }
 
         public DifficultySettings Difficulty => Data.Difficulty.Get(State.Difficulty);
@@ -67,6 +75,7 @@ namespace Gruenderzeit.Simulation
         {
             double passed = State.Clock.Advance(gameMinutes, Data.Balance.Clock);
             if (passed > 0) State.Needs.Decay(passed, Data.Balance.Needs, Difficulty.NeedsDecayFactor);
+            if (passed > 0) UpdateJobs();
             return passed;
         }
 
@@ -104,6 +113,7 @@ namespace Gruenderzeit.Simulation
             State.Needs.Change(-n.NightHungerLoss * f, -n.NightThirstLoss * f, PlayerNeeds.Max);
             RunDayTick();
             State.Clock.StartNextDay(Data.Balance.Clock);
+            UpdateJobs(newDay: true);
             DayStarted?.Invoke(State.Clock.Day);
             return ActionResult.Ok("msg.slept", State.Clock.Day);
         }
@@ -124,8 +134,17 @@ namespace Gruenderzeit.Simulation
                         ?? throw new InvalidOperationException("Leerer Spielstand");
             if (state.SaveVersion > GameState.CurrentSaveVersion)
                 throw new InvalidOperationException($"Spielstand-Version {state.SaveVersion} ist neuer als das Spiel ({GameState.CurrentSaveVersion}).");
-            state.SaveVersion = GameState.CurrentSaveVersion; // Migrationen ab Version 2 hier einfügen
-            return new GameSimulation(data, state);
+            int version = state.SaveVersion;
+            state.SaveVersion = GameState.CurrentSaveVersion;
+            if (state.Vehicles.Count == 0) AddStartVehicle(data, state); // M0-Spielstände kennen noch keine Fahrzeuge
+            var sim = new GameSimulation(data, state);
+            if (version < 2)
+            {
+                state.Reputation.Customers = data.Jobs.StartReputation;
+                sim.FillOffers();
+            }
+            sim.ReturnCarriedParcels();
+            return sim;
         }
     }
 }

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "locations": [
+    { "id": "loc_wholesale", "kind": "business", "x": 62, "z": -21, "buildingSide": -1 },
+    { "id": "loc_printshop", "kind": "business", "x": -62, "z": -21, "buildingSide": -1 },
+    { "id": "loc_online_store", "kind": "business", "x": 45, "z": -3, "buildingSide": 1 },
+    { "id": "loc_flower_shop", "kind": "business", "x": -45, "z": -3, "buildingSide": 1 },
+    { "id": "loc_home_mueller", "kind": "home", "x": 80, "z": -3, "buildingSide": 1 },
+    { "id": "loc_home_schmidt", "kind": "home", "x": -80, "z": -3, "buildingSide": 1 },
+    { "id": "loc_home_lehmann", "kind": "home", "x": 82, "z": -21, "buildingSide": -1 },
+    { "id": "loc_home_yilmaz", "kind": "home", "x": -82, "z": -21, "buildingSide": -1 },
+    { "id": "loc_home_weber", "kind": "home", "x": 28, "z": -3, "buildingSide": 1 }
+  ]
+}

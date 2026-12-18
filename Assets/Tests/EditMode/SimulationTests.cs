@@ -239,7 +239,7 @@ namespace Gruenderzeit.Tests
         [Test]
         public void Load_NewerSaveVersion_Throws()
         {
-            string json = TestData.NewGame().SaveToJson().Replace("\"saveVersion\": 1", "\"saveVersion\": 99");
+            string json = TestData.NewGame().SaveToJson().Replace("\"saveVersion\": " + GameState.CurrentSaveVersion, "\"saveVersion\": 99");
             Assert.Throws<InvalidOperationException>(() => GameSimulation.LoadFromJson(TestData.Load(), json));
         }
 

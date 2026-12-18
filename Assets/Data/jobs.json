@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "maxOffers": 5,
+  "maxActive": 3,
+  "offerIntervalMinutes": 40,
+  "offerLifetimeMinutes": 240,
+  "lateGraceMinutes": 120,
+  "latePayFactor": 0.5,
+  "startReputation": 50,
+  "payFactorAtZeroReputation": 0.8,
+  "payFactorAtFullReputation": 1.2,
+  "jobs": [
+    {
+      "id": "job_parcel_small", "weight": 5, "fromKind": "business", "toKind": "home",
+      "minItems": 1, "maxItems": 3, "itemWeightKg": 5, "minReputation": 0,
+      "basePayCents": 1400, "payPerItemCents": 600, "payPerKmCents": 2000,
+      "baseMinutes": 90, "minutesPerItem": 30, "minutesPerKm": 120,
+      "penaltyCents": 1000, "reputationGain": 1, "reputationLoss": 3
+    },
+    {
+      "id": "job_courier_express", "weight": 3, "fromKind": "business", "toKind": "business",
+      "minItems": 1, "maxItems": 1, "itemWeightKg": 2, "minReputation": 30,
+      "basePayCents": 3200, "payPerItemCents": 0, "payPerKmCents": 3500,
+      "baseMinutes": 75, "minutesPerItem": 0, "minutesPerKm": 90,
+      "penaltyCents": 2500, "reputationGain": 1.5, "reputationLoss": 5
+    },
+    {
+      "id": "job_pickup_return", "weight": 3, "fromKind": "home", "toKind": "business",
+      "minItems": 1, "maxItems": 2, "itemWeightKg": 8, "minReputation": 0,
+      "basePayCents": 1600, "payPerItemCents": 500, "payPerKmCents": 2000,
+      "baseMinutes": 120, "minutesPerItem": 30, "minutesPerKm": 120,
+      "penaltyCents": 1000, "reputationGain": 1, "reputationLoss": 3
+    },
+    {
+      "id": "job_move_small", "weight": 2, "fromKind": "home", "toKind": "home",
+      "minItems": 6, "maxItems": 10, "itemWeightKg": 25, "minReputation": 45,
+      "basePayCents": 6500, "payPerItemCents": 900, "payPerKmCents": 4000,
+      "baseMinutes": 150, "minutesPerItem": 35, "minutesPerKm": 120,
+      "penaltyCents": 5000, "reputationGain": 3, "reputationLoss": 8
+    }
+  ]
+}

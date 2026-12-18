@@ -6,6 +6,8 @@
       "tankLiters": 70,
       "consumptionLitersPer100Km": 11,
       "massKg": 1900,
+      "cargoSlots": 14,
+      "payloadKg": 900,
       "motorTorqueNm": 2800,
       "brakeTorqueNm": 3000,
       "maxSteerDeg": 32,

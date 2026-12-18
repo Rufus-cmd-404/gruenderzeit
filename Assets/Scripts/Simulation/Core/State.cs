@@ -6,7 +6,7 @@ namespace Gruenderzeit.Simulation
     /// <summary>Kompletter Spielstand. Alles, was gespeichert wird, steht hier.</summary>
     public sealed class GameState
     {
-        public const int CurrentSaveVersion = 1;
+        public const int CurrentSaveVersion = 2; // 2: Fahrzeuge, Aufträge, Ruf
 
         public int SaveVersion { get; set; } = CurrentSaveVersion;
         public DifficultyLevel Difficulty { get; set; } = DifficultyLevel.Normal;
@@ -16,6 +16,47 @@ namespace Gruenderzeit.Simulation
         public PlayerNeeds Needs { get; set; } = new PlayerNeeds();
         public PlayerState Player { get; set; } = new PlayerState();
         public List<VehicleState> Vehicles { get; set; } = new List<VehicleState>();
+        public Reputation Reputation { get; set; } = new Reputation();
+        public JobBoard Jobs { get; set; } = new JobBoard();
+    }
+
+    /// <summary>Ruf 0–100. Mitarbeiter, Presse und Anleger folgen ab M3.</summary>
+    public sealed class Reputation
+    {
+        public const double Max = 100;
+        public double Customers { get; set; }
+        public void ChangeCustomers(double delta) => Customers = Math.Min(Max, Math.Max(0, Customers + delta));
+    }
+
+    public sealed class JobBoard
+    {
+        public int NextNumber { get; set; } = 1;
+        public double NextOfferAt { get; set; }
+        public int CompletedCount { get; set; }
+        public int FailedCount { get; set; }
+        public List<JobState> Offers { get; set; } = new List<JobState>();
+        public List<JobState> Active { get; set; } = new List<JobState>();
+    }
+
+    /// <summary>Ein Auftrag. Jedes Paket ist genau an einer Stelle: AtPickup + Carried + InVehicle + Delivered = ItemCount.</summary>
+    public sealed class JobState
+    {
+        public string Id { get; set; }
+        public string DefinitionId { get; set; }
+        public string FromId { get; set; }
+        public string ToId { get; set; }
+        public int ItemCount { get; set; }
+        public int AtPickup { get; set; }
+        /// <summary>In der Hand oder lose in der Welt.</summary>
+        public int Carried { get; set; }
+        public int InVehicle { get; set; }
+        public int Delivered { get; set; }
+        public string VehicleId { get; set; }
+        public long PayCents { get; set; }
+        public double DurationMinutes { get; set; }
+        /// <summary>Zeitpunkte in fortlaufenden Spielminuten (GameSimulation.Now).</summary>
+        public double ExpiresAt { get; set; }
+        public double DueAt { get; set; }
     }
 
     /// <summary>Position und Blickrichtung in der Welt (Meter, Grad um die Hochachse).</summary>
