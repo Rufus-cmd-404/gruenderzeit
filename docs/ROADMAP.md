@@ -200,6 +200,9 @@ Einige Systeme aus dem Konzept sind im Meilenstein-Abschnitt nicht genannt. Vors
 | WasteOvergrowth (Müll) | Putzen, Dreck (Stil prüfen: eher stylized) | ✅ | https://assetstore.unity.com/packages/3d/environments/wasteovergrowth-comprehensive-trash-and-waste-pack-290387 |
 | Cardboard Boxes with Tape | Pakete, Kartons (realistisch, PBR) | ✅ | https://assetstore.unity.com/packages/3d/props/cardboard-boxes-with-tape-305511 |
 | Industrial Set v3.0 (modular) | HQ-Halle, Paketzentrum (Stil prüfen: Low-Poly) | ✅ | https://assetstore.unity.com/packages/3d/environments/industrial/rpg-fps-game-assets-for-pc-mobile-industrial-set-v3-0-101429 |
+| Industrial Zone Modular Pack v1.0 (749 MB) | Gewerbegebiet, HQ-Halle außen | ✅ | https://assetstore.unity.com/packages/3d/environments/industrial-zone-modular-pack-v1-0-142157 |
+| Versatile Building Kit (15 Gebäude, Medium Poly) | Stadtgebäude, Hochhäuser | ✅ | https://assetstore.unity.com/packages/3d/props/versatile-building-kit-15-medium-poly-models-for-game-developmen-303398 |
+| Transporter Van (Sketchfab, CC BY-NC 4.0) | Transporter des Spielers, aufbereitet per Blender-Skript | ✅ | https://sketchfab.com/3d-models/transporter-van-free-download-8c4e2162cea4498395cc5bc8064a6c20 |
 
 **Platzhalter mit Vorbehalt** (URP unbekannt, nach Import mit Render Pipeline Converter prüfen):
 
