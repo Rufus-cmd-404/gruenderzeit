@@ -52,8 +52,13 @@ namespace Gruenderzeit.Gameplay
 
         public string T(string key, params object[] args) => Data.Texts.Get(key, args);
 
-        public void Show(ActionResult r) => Message?.Invoke(Sim.Text(r));
-        public void Show(string text) => Message?.Invoke(text);
+        public void Show(ActionResult r) => Show(Sim.Text(r));
+
+        public void Show(string text)
+        {
+            Debug.Log("[Gruenderzeit] " + text);
+            Message?.Invoke(text);
+        }
 
         public void SetPaused(bool paused)
         {

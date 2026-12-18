@@ -25,8 +25,11 @@ namespace Gruenderzeit.EditorTools
             Directory.CreateDirectory(MaterialDir);
             AssetDatabase.Refresh();
 
-            var panel = EnsurePanelSettings();
+            EnsurePanelSettings();
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            // Nach NewScene neu laden: Unity verwirft beim Szenenwechsel die Referenz auf frisch erzeugte Assets.
+            var panel = AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelSettingsPath);
+            if (panel == null) throw new System.InvalidOperationException("PanelSettings fehlt");
 
             BuildEnvironment();
             BuildMotherHouse(new Vector3(-15f, 0f, 12f));
@@ -48,6 +51,7 @@ namespace Gruenderzeit.EditorTools
             Set(hudController, "styleSheet", AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Hud.uss"));
             Set(hudController, "interactor", interactor);
 
+            if (hud.GetComponent<UIDocument>().panelSettings == null) throw new System.InvalidOperationException("HUD ohne PanelSettings");
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
             AssetDatabase.SaveAssets();
@@ -240,6 +244,7 @@ namespace Gruenderzeit.EditorTools
             ps.scaleMode = PanelScaleMode.ScaleWithScreenSize;
             ps.referenceResolution = new Vector2Int(1920, 1080);
             AssetDatabase.CreateAsset(ps, PanelSettingsPath);
+            AssetDatabase.SaveAssets();
             return ps;
         }
 
