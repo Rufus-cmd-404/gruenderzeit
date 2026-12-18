@@ -19,7 +19,7 @@ namespace Gruenderzeit.Simulation
     /// Einziger Ort, an dem gerechnet wird. 3D-Welt und UI rufen nur Advance und die Aktionen auf
     /// und lesen State. Kein UnityEngine-Bezug.
     /// </summary>
-    public sealed class GameSimulation
+    public sealed partial class GameSimulation
     {
         public GameData Data { get; }
         public GameState State { get; }
@@ -45,6 +45,15 @@ namespace Gruenderzeit.Simulation
                 Finance = new Finance { BalanceCents = d.StartMoneyCents },
                 Needs = new PlayerNeeds { Hunger = n.StartValue, Thirst = n.StartValue, Energy = n.StartValue },
             };
+            var start = data.Balance.Start;
+            var vehicle = data.Vehicles.Find(start.VehicleDefinitionId);
+            state.Vehicles.Add(new VehicleState
+            {
+                Id = start.VehicleInstanceId,
+                DefinitionId = vehicle.Id,
+                Condition = d.VanStartCondition,
+                FuelLiters = vehicle.TankLiters * start.FuelRatio,
+            });
             return new GameSimulation(data, state);
         }
 

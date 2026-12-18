@@ -14,10 +14,13 @@ namespace Gruenderzeit.Gameplay
         const float AssistDepth = 0.3f;
 
         public Pickup Held { get; private set; }
+        public PlayerController Player { get; private set; }
         public string Prompt { get; private set; }
         public IInteractable Target { get; private set; }
 
         GameManager Game => GameManager.Instance;
+
+        void Awake() => Player = GetComponentInParent<PlayerController>();
 
         void Update()
         {
@@ -38,6 +41,7 @@ namespace Gruenderzeit.Gameplay
             var mouse = Mouse.current;
             if (kb == null || mouse == null) return;
             if (kb.eKey.wasPressedThisFrame && target != null) target.Interact(this);
+            if (kb.fKey.wasPressedThisFrame && target is VehicleController vehicle && !Player.InVehicle) vehicle.Enter(Player);
             if (mouse.leftButton.wasPressedThisFrame) UseHeld();
             if (kb.gKey.wasPressedThisFrame) Drop();
         }

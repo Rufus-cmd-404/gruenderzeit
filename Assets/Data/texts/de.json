@@ -23,7 +23,6 @@
     "msg.loaded": "Spielstand geladen.",
     "msg.no_save": "Kein Spielstand vorhanden.",
     "msg.load_failed": "Spielstand konnte nicht geladen werden.",
-    "msg.van_locked": "Dein gebrauchter Transporter. Fahren kommt in M1.",
     "msg.new_game": "Neues Spiel gestartet ({0}).",
     "difficulty.easy": "Einfach",
     "difficulty.normal": "Normal",
@@ -39,6 +38,23 @@
     "item.coffee": "Kaffee",
     "item.chocolate_bar": "Schokoriegel",
     "object.box": "Karton",
-    "reason.buy_item": "Einkauf"
+    "reason.buy_item": "Einkauf",
+    "prompt.enter_vehicle": "[F] Einsteigen",
+    "prompt.refuel": "[E] Volltanken ({0} {1}/Liter)",
+    "prompt.repair": "[E] Reparieren lassen ({0} {1})",
+    "prompt.repair_ok": "[E] Werkstatt",
+    "hud.speed": "{0} km/h",
+    "hud.fuel": "Tank",
+    "hud.condition": "Zustand",
+    "hud.exit_hint": "[F] Aussteigen   [Leertaste] Handbremse",
+    "msg.refueled": "{0} Liter getankt für {1} {2}.",
+    "msg.tank_full": "Der Tank ist schon voll.",
+    "msg.out_of_fuel": "Der Tank ist leer!",
+    "msg.repaired": "Transporter repariert für {0} {1}.",
+    "msg.no_repair_needed": "Der Transporter braucht keine Reparatur.",
+    "msg.crash": "Rums! Schaden: {0} %",
+    "msg.vehicle_not_here": "Fahr mit dem Transporter näher heran.",
+    "reason.fuel": "Tanken",
+    "reason.repair": "Reparatur"
   }
 }

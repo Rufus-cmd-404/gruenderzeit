@@ -14,6 +14,37 @@ namespace Gruenderzeit.Simulation
         public GameClock Clock { get; set; } = new GameClock();
         public Finance Finance { get; set; } = new Finance();
         public PlayerNeeds Needs { get; set; } = new PlayerNeeds();
+        public PlayerState Player { get; set; } = new PlayerState();
+        public List<VehicleState> Vehicles { get; set; } = new List<VehicleState>();
+    }
+
+    /// <summary>Position und Blickrichtung in der Welt (Meter, Grad um die Hochachse).</summary>
+    public sealed class WorldPose
+    {
+        public bool Valid { get; set; }
+        public double X { get; set; }
+        public double Y { get; set; }
+        public double Z { get; set; }
+        public double Yaw { get; set; }
+    }
+
+    public sealed class PlayerState
+    {
+        public WorldPose Pose { get; set; } = new WorldPose();
+        /// <summary>Fahrzeug, in dem der Spieler sitzt, sonst null.</summary>
+        public string InVehicleId { get; set; }
+    }
+
+    /// <summary>Ein konkretes Fahrzeug im Besitz des Spielers.</summary>
+    public sealed class VehicleState
+    {
+        public string Id { get; set; }
+        public string DefinitionId { get; set; }
+        /// <summary>1 = neuwertig, 0 = Schrott.</summary>
+        public double Condition { get; set; }
+        public double FuelLiters { get; set; }
+        public double OdometerKm { get; set; }
+        public WorldPose Pose { get; set; } = new WorldPose();
     }
 
     /// <summary>Spieltag und Uhrzeit. Tag 1 beginnt 06:00; ab Tagesende steht die Zeit bis zum Schlafen.</summary>

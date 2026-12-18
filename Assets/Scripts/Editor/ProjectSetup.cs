@@ -36,12 +36,15 @@ namespace Gruenderzeit.EditorTools
             BuildKiosk(new Vector3(12f, 0f, 10f));
             BuildVan(new Vector3(0f, 0f, -7f));
             for (int i = 0; i < 3; i++) BuildBox(new Vector3(3f + i * 0.7f, 0.3f, -4f));
+            BuildGasStation(new Vector3(30f, 0f, -20f));
+            BuildWorkshop(new Vector3(-30f, 0f, -20f));
+            for (int i = 0; i < 5; i++) // Betonblöcke zum Testen von Unfällen
+                Box("ConcreteBlock", null, new Vector3(-40f + i * 2.2f, 0.6f, -30f), new Vector3(2f, 1.2f, 1f), Mat("Concrete", new Color(0.6f, 0.6f, 0.58f)));
 
             var game = new GameObject("GameManager").AddComponent<GameManager>();
-            Set(game, "difficultyJson", AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Data/difficulty.json"));
-            Set(game, "balanceJson", AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Data/balance.json"));
-            Set(game, "itemsJson", AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Data/items.json"));
-            Set(game, "textsJson", AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Data/texts/de.json"));
+            var dataFiles = System.Array.ConvertAll(AssetDatabase.FindAssets("t:TextAsset", new[] { "Assets/Data" }),
+                g => (Object)AssetDatabase.LoadAssetAtPath<TextAsset>(AssetDatabase.GUIDToAssetPath(g)));
+            SetArray(game, "dataFiles", dataFiles);
 
             var interactor = BuildPlayer(new Vector3(0f, 0f, 2f));
 
@@ -172,13 +175,54 @@ namespace Gruenderzeit.EditorTools
             // Kollision: ein Kasten um die Karosserie (Innenraum begehbar ab M1)
             var bounds = new Bounds(root.position, Vector3.zero);
             foreach (var r in model.GetComponentsInChildren<Renderer>()) bounds.Encapsulate(r.bounds);
+            // Karosserie-Kollision beginnt über den Rädern, damit nur die WheelCollider den Boden berühren.
+            const float bodyBottom = 0.45f;
             var col = root.gameObject.AddComponent<BoxCollider>();
-            col.center = root.InverseTransformPoint(bounds.center);
-            col.size = bounds.size;
+            var localCenter = root.InverseTransformPoint(bounds.center);
+            col.center = new Vector3(localCenter.x, (bodyBottom + bounds.max.y - root.position.y) / 2f, localCenter.z);
+            col.size = new Vector3(bounds.size.x, bounds.max.y - root.position.y - bodyBottom, bounds.size.z);
 
-            var info = root.gameObject.AddComponent<InfoInteractable>();
-            Set(info, "promptText", "[E] Transporter");
-            Set(info, "messageKey", "msg.van_locked");
+            var rb = root.gameObject.AddComponent<Rigidbody>();
+            rb.interpolation = RigidbodyInterpolation.Interpolate;
+            rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+
+            string[] names = { "Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR" };
+            var colliders = new Object[4];
+            var visuals = new Object[4];
+            for (int i = 0; i < 4; i++)
+            {
+                var visual = FindDeep(model.transform, names[i]);
+                var wc = new GameObject("WC_" + names[i].Substring(6)).AddComponent<WheelCollider>();
+                wc.transform.SetParent(root, false);
+                var local = root.InverseTransformPoint(visual.GetComponent<Renderer>().bounds.center);
+                const float suspension = 0.2f;
+                wc.transform.localPosition = local + Vector3.up * suspension * 0.5f;
+                wc.radius = visual.GetComponent<Renderer>().bounds.extents.y;
+                wc.mass = 25f;
+                wc.suspensionDistance = suspension;
+                wc.suspensionSpring = new JointSpring { spring = 45000f, damper = 4500f, targetPosition = 0.5f };
+                var fwd = wc.forwardFriction; fwd.stiffness = 1.5f; wc.forwardFriction = fwd;
+                var side = wc.sidewaysFriction; side.stiffness = 1.6f; wc.sidewaysFriction = side;
+                colliders[i] = wc;
+                visuals[i] = visual;
+            }
+
+            var seat = new GameObject("DriverSeat").transform; // Augenpunkt des Fahrers (Linkslenker)
+            seat.SetParent(root, false);
+            seat.localPosition = new Vector3(-0.42f, 1.62f, 0.6f);
+            var exitLeft = new GameObject("ExitLeft").transform;
+            exitLeft.SetParent(root, false);
+            exitLeft.localPosition = new Vector3(-1.8f, 0f, 0.6f);
+            var exitRight = new GameObject("ExitRight").transform;
+            exitRight.SetParent(root, false);
+            exitRight.localPosition = new Vector3(1.8f, 0f, 0.6f);
+
+            var vc = root.gameObject.AddComponent<VehicleController>();
+            Set(vc, "vehicleId", "van_1");
+            SetArray(vc, "wheels", colliders);
+            SetArray(vc, "wheelVisuals", visuals);
+            Set(vc, "driverSeat", seat);
+            SetArray(vc, "exitPoints", new Object[] { exitLeft, exitRight });
         }
 
         const string TransporterModelPath = "Assets/Models/Vehicles/Transporter.fbx";
@@ -312,6 +356,41 @@ namespace Gruenderzeit.EditorTools
             return ps;
         }
 
+        static void BuildGasStation(Vector3 origin)
+        {
+            var root = new GameObject("GasStation").transform;
+            root.position = origin;
+            Box("Pad", root, new Vector3(0f, 0.02f, 0f), new Vector3(14f, 0.04f, 10f), Mat("Pavement", default));
+            Box("Canopy", root, new Vector3(0f, 4.2f, 0f), new Vector3(10f, 0.3f, 7f), Mat("Canopy", new Color(0.9f, 0.9f, 0.85f)));
+            foreach (var x in new[] { -4.5f, 4.5f })
+                Box("Pillar", root, new Vector3(x, 2.1f, 0f), new Vector3(0.3f, 4.2f, 0.3f), Mat("Canopy", default));
+            var pump = Box("FuelPump", root, new Vector3(0f, 0.9f, 0f), new Vector3(0.8f, 1.8f, 0.5f), Mat("Pump", new Color(0.85f, 0.25f, 0.2f)));
+            Set(pump.AddComponent<ServicePoint>(), "kind", 0);
+        }
+
+        static void BuildWorkshop(Vector3 origin)
+        {
+            var root = new GameObject("Workshop").transform;
+            root.position = origin;
+            var wall = Mat("WorkshopWall", new Color(0.55f, 0.58f, 0.62f));
+            Box("Floor", root, new Vector3(0f, 0.02f, 0f), new Vector3(10f, 0.04f, 8f), Mat("Concrete", default));
+            Box("Back", root, new Vector3(0f, 2.5f, -4f), new Vector3(10f, 5f, 0.3f), wall);
+            Box("Left", root, new Vector3(-5f, 2.5f, 0f), new Vector3(0.3f, 5f, 8f), wall);
+            Box("Right", root, new Vector3(5f, 2.5f, 0f), new Vector3(0.3f, 5f, 8f), wall);
+            Box("Roof", root, new Vector3(0f, 5.1f, 0f), new Vector3(10.6f, 0.2f, 8.6f), Mat("RoofTiles", default));
+            var desk = Box("ServiceDesk", root, new Vector3(3.8f, 0.55f, -3f), new Vector3(1.6f, 1.1f, 0.8f), Mat("Wood", default));
+            Set(desk.AddComponent<ServicePoint>(), "kind", 1);
+        }
+
+        static void SetArray(Object target, string field, Object[] values)
+        {
+            var so = new SerializedObject(target);
+            var prop = so.FindProperty(field) ?? throw new System.ArgumentException($"{target.GetType().Name}.{field} nicht gefunden");
+            prop.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++) prop.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         static void Set(Object target, string field, object value)
         {
             var so = new SerializedObject(target);
@@ -321,6 +400,7 @@ namespace Gruenderzeit.EditorTools
             {
                 case string s: prop.stringValue = s; break;
                 case Object o: prop.objectReferenceValue = o; break;
+                case int n: prop.enumValueIndex = n; break;
                 default: throw new System.ArgumentException("Typ nicht unterstützt: " + value?.GetType());
             }
             so.ApplyModifiedPropertiesWithoutUndo();

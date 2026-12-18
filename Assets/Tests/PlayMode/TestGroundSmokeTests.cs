@@ -49,7 +49,7 @@ namespace Gruenderzeit.Tests
             // Bettkante aus 2 m
             Assert.IsInstanceOf<Bed>(AimFrom(new Vector3(-15.5f, 1.65f, 12f), new Vector3(-17.1f, 0.55f, 12.7f)).FindTarget());
             // Seitenwand des Transporters, hinterer Bereich, aus 2,6 m
-            Assert.IsInstanceOf<InfoInteractable>(AimFrom(new Vector3(3.2f, 1.65f, -7.6f), new Vector3(1f, 1f, -8.8f)).FindTarget());
+            Assert.IsInstanceOf<VehicleController>(AimFrom(new Vector3(3.2f, 1.65f, -7.6f), new Vector3(1f, 1f, -8.8f)).FindTarget());
             // Kartonkante am Boden
             Assert.IsInstanceOf<Pickup>(AimFrom(new Vector3(3f, 1.65f, -2.6f), new Vector3(3.2f, 0.45f, -3.85f)).FindTarget());
             // eigener Körper blockiert nie (Blick steil nach unten auf den Karton)
@@ -69,7 +69,7 @@ namespace Gruenderzeit.Tests
             Assert.Less(van.InverseTransformPoint(fl.position).x, van.InverseTransformPoint(fr.position).x, "links/rechts vertauscht");
             var size = van.GetComponent<BoxCollider>().size;
             Assert.That(size.z, Is.InRange(4.5f, 5f), "Länge");
-            Assert.That(size.y, Is.InRange(1.8f, 2.1f), "Höhe");
+            Assert.That(size.y, Is.InRange(1.3f, 1.7f), "Karosserie-Kollision (über den Rädern)");
             yield break;
         }
 

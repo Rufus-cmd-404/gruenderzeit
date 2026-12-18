@@ -60,12 +60,53 @@ namespace Gruenderzeit.Simulation
         public double SleepAllowedBelowEnergy { get; set; }
     }
 
+    public sealed class FuelConfig
+    {
+        public long PricePerLiterCents { get; set; }
+    }
+
+    public sealed class StartConfig
+    {
+        public string VehicleDefinitionId { get; set; }
+        public string VehicleInstanceId { get; set; }
+        public double FuelRatio { get; set; }
+    }
+
     /// <summary>Balance-Startwerte (Assets/Data/balance.json).</summary>
     public sealed class BalanceConfig
     {
         public int SchemaVersion { get; set; }
         public ClockConfig Clock { get; set; }
         public NeedsConfig Needs { get; set; }
+        public FuelConfig Fuel { get; set; }
+        public StartConfig Start { get; set; }
+    }
+
+    /// <summary>Fahrzeugtyp (Assets/Data/vehicles.json): Physik, Verbrauch, Schaden, Preise.</summary>
+    public sealed class VehicleDefinition
+    {
+        public string Id { get; set; }
+        public double TankLiters { get; set; }
+        public double ConsumptionLitersPer100Km { get; set; }
+        public double MassKg { get; set; }
+        public double MotorTorqueNm { get; set; }
+        public double BrakeTorqueNm { get; set; }
+        public double MaxSteerDeg { get; set; }
+        public double MaxSpeedKmh { get; set; }
+        public double MaxReverseKmh { get; set; }
+        public double CenterOfMassHeight { get; set; }
+        public double DamageThresholdKmh { get; set; }
+        public double DamagePerKmh { get; set; }
+        public long FullRepairCostCents { get; set; }
+        public long PurchasePriceCents { get; set; }
+    }
+
+    public sealed class VehicleCatalog
+    {
+        public int SchemaVersion { get; set; }
+        public List<VehicleDefinition> Vehicles { get; set; } = new List<VehicleDefinition>();
+
+        public VehicleDefinition Find(string id) => Vehicles.Find(v => v.Id == id);
     }
 
     public sealed class ItemDefinition
@@ -91,22 +132,34 @@ namespace Gruenderzeit.Simulation
         public DifficultyTable Difficulty { get; private set; }
         public BalanceConfig Balance { get; private set; }
         public ItemCatalog Items { get; private set; }
+        public VehicleCatalog Vehicles { get; private set; }
         public TextTable Texts { get; private set; }
 
-        public static GameData FromJson(string difficultyJson, string balanceJson, string itemsJson, string textsJson)
+        /// <summary>Dateinamen (ohne Endung) in Assets/Data, müssen projektweit eindeutig sein.</summary>
+        public static readonly string[] FileNames = { "difficulty", "balance", "items", "vehicles", "de" };
+
+        /// <summary>Lädt alle Daten. readFile bekommt einen Namen aus FileNames und liefert den JSON-Text.</summary>
+        public static GameData Load(Func<string, string> readFile)
         {
-            var s = JsonConfig.DataSettings;
+            T Read<T>(string name)
+            {
+                try { return JsonConvert.DeserializeObject<T>(readFile(name), JsonConfig.DataSettings); }
+                catch (Exception e) { throw new InvalidOperationException($"Datendatei '{name}.json' fehlerhaft: {e.Message}", e); }
+            }
             var data = new GameData
             {
-                Difficulty = JsonConvert.DeserializeObject<DifficultyTable>(difficultyJson, s),
-                Balance = JsonConvert.DeserializeObject<BalanceConfig>(balanceJson, s),
-                Items = JsonConvert.DeserializeObject<ItemCatalog>(itemsJson, s),
-                Texts = JsonConvert.DeserializeObject<TextTable>(textsJson, s),
+                Difficulty = Read<DifficultyTable>("difficulty"),
+                Balance = Read<BalanceConfig>("balance"),
+                Items = Read<ItemCatalog>("items"),
+                Vehicles = Read<VehicleCatalog>("vehicles"),
+                Texts = Read<TextTable>("de"),
             };
             if (data.Difficulty?.Easy == null || data.Difficulty.Normal == null || data.Difficulty.Hard == null)
                 throw new InvalidOperationException("difficulty.json unvollständig");
-            if (data.Balance?.Clock == null || data.Balance.Needs == null)
+            if (data.Balance?.Clock == null || data.Balance.Needs == null || data.Balance.Fuel == null || data.Balance.Start == null)
                 throw new InvalidOperationException("balance.json unvollständig");
+            if (data.Vehicles.Find(data.Balance.Start.VehicleDefinitionId) == null)
+                throw new InvalidOperationException("Startfahrzeug fehlt in vehicles.json");
             return data;
         }
     }

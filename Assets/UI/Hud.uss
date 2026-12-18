@@ -17,3 +17,5 @@
 .menu Button { height: 34px; font-size: 15px; margin: 4px 0; }
 .menu-row { flex-direction: row; }
 .menu-row Button { flex-grow: 1; margin: 4px 2px; }
+.vehicle { left: 16px; bottom: 16px; width: 240px; }
+.speed { font-size: 26px; }

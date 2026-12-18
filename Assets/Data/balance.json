@@ -14,5 +14,13 @@
     "nightThirstLoss": 15,
     "sleepAllowedFromMinute": 1080,
     "sleepAllowedBelowEnergy": 25
+  },
+  "fuel": {
+    "pricePerLiterCents": 130
+  },
+  "start": {
+    "vehicleDefinitionId": "transporter_used",
+    "vehicleInstanceId": "van_1",
+    "fuelRatio": 0.5
   }
 }

@@ -10,10 +10,15 @@ namespace Gruenderzeit.Tests
     {
         static GameData cached;
 
-        public static GameData Load() => cached ??= GameData.FromJson(
-            Read("difficulty.json"), Read("balance.json"), Read("items.json"), Read("texts/de.json"));
+        public static GameData Load() => cached ??= GameData.Load(Read);
 
-        static string Read(string file) => File.ReadAllText(Path.Combine("Assets/Data", file));
+        /// <summary>Sucht name.json irgendwo unter Assets/Data (Namen sind eindeutig).</summary>
+        public static string Read(string name)
+        {
+            var files = Directory.GetFiles("Assets/Data", name + ".json", SearchOption.AllDirectories);
+            Assert.AreEqual(1, files.Length, "Datei nicht eindeutig: " + name);
+            return File.ReadAllText(files[0]);
+        }
 
         public static GameSimulation NewGame(DifficultyLevel level = DifficultyLevel.Normal) =>
             GameSimulation.NewGame(Load(), level, 12345);

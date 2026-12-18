@@ -12,10 +12,8 @@ namespace Gruenderzeit.Gameplay
     {
         public static GameManager Instance { get; private set; }
 
-        [SerializeField] TextAsset difficultyJson;
-        [SerializeField] TextAsset balanceJson;
-        [SerializeField] TextAsset itemsJson;
-        [SerializeField] TextAsset textsJson;
+        /// <summary>Alle JSON-Dateien aus Assets/Data (wird von ProjectSetup befüllt).</summary>
+        [SerializeField] TextAsset[] dataFiles;
         [SerializeField] DifficultyLevel startDifficulty = DifficultyLevel.Normal;
 
         public GameData Data { get; private set; }
@@ -27,6 +25,8 @@ namespace Gruenderzeit.Gameplay
         /// <summary>Neues Spiel oder Spielstand geladen; Welt-Objekte setzen sich zurück.</summary>
         public event Action SimulationReplaced;
         public event Action<bool> PausedChanged;
+        /// <summary>Vor dem Speichern: Welt-Objekte schreiben ihre Position in den Spielstand.</summary>
+        public event Action BeforeSave;
 
         static string SaveDir => Path.Combine(Application.persistentDataPath, "saves");
         static string SavePath => Path.Combine(SaveDir, "slot1.json");
@@ -34,7 +34,9 @@ namespace Gruenderzeit.Gameplay
         void Awake()
         {
             Instance = this;
-            Data = GameData.FromJson(difficultyJson.text, balanceJson.text, itemsJson.text, textsJson.text);
+            Data = GameData.Load(name =>
+                (Array.Find(dataFiles, f => f != null && f.name == name)
+                 ?? throw new InvalidOperationException("Datendatei fehlt in GameManager: " + name)).text);
             StartNewGame(startDifficulty, announce: false);
         }
 
@@ -77,6 +79,7 @@ namespace Gruenderzeit.Gameplay
 
         public void SaveGame()
         {
+            BeforeSave?.Invoke();
             Directory.CreateDirectory(SaveDir);
             string tmp = SavePath + ".tmp";
             File.WriteAllText(tmp, Sim.SaveToJson());

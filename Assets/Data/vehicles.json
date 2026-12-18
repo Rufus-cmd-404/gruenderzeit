@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "vehicles": [
+    {
+      "id": "transporter_used",
+      "tankLiters": 70,
+      "consumptionLitersPer100Km": 11,
+      "massKg": 1900,
+      "motorTorqueNm": 2800,
+      "brakeTorqueNm": 3000,
+      "maxSteerDeg": 32,
+      "maxSpeedKmh": 120,
+      "maxReverseKmh": 20,
+      "centerOfMassHeight": 0.55,
+      "damageThresholdKmh": 8,
+      "damagePerKmh": 0.006,
+      "fullRepairCostCents": 120000,
+      "purchasePriceCents": 450000
+    }
+  ]
+}

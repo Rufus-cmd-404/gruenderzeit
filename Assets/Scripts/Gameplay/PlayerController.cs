@@ -1,12 +1,15 @@
+using Gruenderzeit.Simulation;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace Gruenderzeit.Gameplay
 {
-    /// <summary>Einfacher First-Person-Controller (CharacterController + Input System).</summary>
+    /// <summary>First-Person-Controller (CharacterController + Input System). Im Fahrzeug nur Umschauen.</summary>
     [RequireComponent(typeof(CharacterController))]
     public sealed class PlayerController : MonoBehaviour
     {
+        const float EyeHeight = 1.65f;
+
         [SerializeField] Transform cameraPivot;
         [SerializeField] float walkSpeed = 4f;
         [SerializeField] float runSpeed = 6.5f;
@@ -15,10 +18,13 @@ namespace Gruenderzeit.Gameplay
         [SerializeField] float mouseSensitivity = 0.12f;
 
         CharacterController controller;
-        float pitch;
+        float pitch, seatYaw;
         float verticalVelocity;
         Vector3 startPosition;
         Quaternion startRotation;
+
+        public bool InVehicle { get; private set; }
+        GameManager Game => GameManager.Instance;
 
         void Awake()
         {
@@ -31,30 +37,79 @@ namespace Gruenderzeit.Gameplay
         {
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
-            GameManager.Instance.SimulationReplaced += ResetPosition;
+            Game.SimulationReplaced += RestorePose;
+            Game.BeforeSave += StorePose;
         }
 
         void OnDestroy()
         {
-            if (GameManager.Instance != null) GameManager.Instance.SimulationReplaced -= ResetPosition;
+            if (Game == null) return;
+            Game.SimulationReplaced -= RestorePose;
+            Game.BeforeSave -= StorePose;
         }
 
-        /// <summary>M0: Spielerposition wird nicht gespeichert, nach Laden/Neustart geht es zum Startpunkt.</summary>
-        void ResetPosition()
+        void StorePose()
+        {
+            if (InVehicle) return; // im Fahrzeug zählt die Fahrzeugposition
+            var p = transform.position;
+            Game.Sim.State.Player.Pose = new WorldPose { Valid = true, X = p.x, Y = p.y, Z = p.z, Yaw = transform.eulerAngles.y };
+        }
+
+        void RestorePose()
+        {
+            if (InVehicle) LeaveSeat();
+            var pose = Game.Sim.State.Player.Pose;
+            if (pose.Valid) Teleport(new Vector3((float)pose.X, (float)pose.Y, (float)pose.Z), (float)pose.Yaw);
+            else Teleport(startPosition, startRotation.eulerAngles.y);
+        }
+
+        public void Teleport(Vector3 position, float yaw)
         {
             controller.enabled = false;
-            transform.SetPositionAndRotation(startPosition, startRotation);
+            transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
+            controller.enabled = !InVehicle;
+            pitch = 0f;
+            verticalVelocity = 0f;
+        }
+
+        /// <summary>Kamera wandert auf den Fahrersitz, der Körper wird abgeschaltet.</summary>
+        public void EnterSeat(Transform seat)
+        {
+            InVehicle = true;
+            controller.enabled = false;
+            cameraPivot.SetParent(seat, false);
+            cameraPivot.localPosition = Vector3.zero;
+            cameraPivot.localRotation = Quaternion.identity;
+            pitch = 0f;
+            seatYaw = 0f;
+        }
+
+        public void LeaveSeat()
+        {
+            InVehicle = false;
+            cameraPivot.SetParent(transform, false);
+            cameraPivot.localPosition = new Vector3(0f, EyeHeight, 0f);
+            cameraPivot.localRotation = Quaternion.identity;
+            pitch = 0f;
             controller.enabled = true;
         }
 
         void Update()
         {
-            if (GameManager.Instance.Paused) return;
+            if (Game.Paused) return;
             var kb = Keyboard.current;
             var mouse = Mouse.current;
             if (kb == null || mouse == null) return;
 
             Vector2 look = mouse.delta.ReadValue() * mouseSensitivity;
+            if (InVehicle)
+            {
+                seatYaw = Mathf.Clamp(seatYaw + look.x, -120f, 120f);
+                pitch = Mathf.Clamp(pitch - look.y, -60f, 60f);
+                cameraPivot.localRotation = Quaternion.Euler(pitch, seatYaw, 0f);
+                return;
+            }
+
             transform.Rotate(0f, look.x, 0f);
             pitch = Mathf.Clamp(pitch - look.y, -85f, 85f);
             cameraPivot.localEulerAngles = new Vector3(pitch, 0f, 0f);

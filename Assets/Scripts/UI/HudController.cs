@@ -15,8 +15,8 @@ namespace Gruenderzeit.UI
         [SerializeField] StyleSheet styleSheet;
         [SerializeField] Interactor interactor;
 
-        Label dayLabel, timeLabel, moneyLabel, promptLabel, toastLabel, nightLabel;
-        VisualElement hungerFill, thirstFill, energyFill, menuOverlay;
+        Label dayLabel, timeLabel, moneyLabel, promptLabel, toastLabel, nightLabel, speedLabel;
+        VisualElement hungerFill, thirstFill, energyFill, menuOverlay, vehiclePanel, fuelFill, conditionFill;
         float toastUntil;
 
         GameManager Game => GameManager.Instance;
@@ -36,6 +36,12 @@ namespace Gruenderzeit.UI
             hungerFill = NeedRow(status, "hud.hunger", new Color(0.9f, 0.6f, 0.2f));
             thirstFill = NeedRow(status, "hud.thirst", new Color(0.3f, 0.6f, 0.95f));
             energyFill = NeedRow(status, "hud.energy", new Color(0.4f, 0.85f, 0.4f));
+
+            vehiclePanel = Add(root, new VisualElement(), "panel", "vehicle");
+            speedLabel = Add(vehiclePanel, new Label(), "label", "speed");
+            fuelFill = NeedRow(vehiclePanel, "hud.fuel", new Color(0.95f, 0.8f, 0.3f));
+            conditionFill = NeedRow(vehiclePanel, "hud.condition", new Color(0.6f, 0.75f, 0.85f));
+            Add(vehiclePanel, new Label(Game.T("hud.exit_hint")), "label-small");
 
             Add(root, new VisualElement(), "crosshair");
             promptLabel = Add(root, new Label(), "prompt");
@@ -84,6 +90,16 @@ namespace Gruenderzeit.UI
             SetNeed(hungerFill, s.Needs.Hunger);
             SetNeed(thirstFill, s.Needs.Thirst);
             SetNeed(energyFill, s.Needs.Energy);
+
+            var vehicle = VehicleController.Driven;
+            vehiclePanel.style.display = vehicle != null ? DisplayStyle.Flex : DisplayStyle.None;
+            if (vehicle != null)
+            {
+                var v = Game.Sim.Vehicle(vehicle.VehicleId);
+                speedLabel.text = Game.T("hud.speed", Mathf.RoundToInt(Mathf.Abs(vehicle.SpeedKmh)));
+                SetNeed(fuelFill, v.FuelLiters / Game.Sim.Definition(v).TankLiters * 100.0);
+                SetNeed(conditionFill, v.Condition * 100.0);
+            }
 
             promptLabel.text = interactor.Prompt ?? "";
             nightLabel.style.display = Game.Sim.IsDayOver ? DisplayStyle.Flex : DisplayStyle.None;
