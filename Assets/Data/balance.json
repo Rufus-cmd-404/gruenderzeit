@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "clock": {
+    "dayStartMinute": 360,
+    "dayEndMinute": 1320,
+    "realSecondsPerGameMinute": 1.25
+  },
+  "needs": {
+    "startValue": 80,
+    "hungerPerHour": 6,
+    "thirstPerHour": 9,
+    "energyPerHour": 5,
+    "nightHungerLoss": 10,
+    "nightThirstLoss": 15,
+    "sleepAllowedFromMinute": 1080,
+    "sleepAllowedBelowEnergy": 25
+  }
+}

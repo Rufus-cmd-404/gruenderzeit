@@ -1,0 +1,8 @@
+{
+  "name": "Gruenderzeit.Gameplay",
+  "rootNamespace": "Gruenderzeit.Gameplay",
+  "references": ["Gruenderzeit.Simulation", "Unity.InputSystem"],
+  "overrideReferences": false,
+  "autoReferenced": true,
+  "noEngineReferences": false
+}

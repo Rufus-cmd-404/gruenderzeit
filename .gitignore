@@ -136,3 +136,14 @@ crashlytics-build.properties
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Gründerzeit: Asset-Store-Pakete nicht ins Repo (GitHub-LFS-Limit).
+# Neu installieren über Package Manager > My Assets (Liste: docs/ROADMAP.md, Lizenzen: LICENSES.md)
+/[Aa]ssets/[Tt]hird[Pp]arty/*
+!/[Aa]ssets/[Tt]hird[Pp]arty/LICENSES.md
+/[Aa]ssets/[Tt]hird[Pp]arty.meta
+/TestResults/
+
+# Editor-Einstellungen
+.vscode/
+/Screenshots/

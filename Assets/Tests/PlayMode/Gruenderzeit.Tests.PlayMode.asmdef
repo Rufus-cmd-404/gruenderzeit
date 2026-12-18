@@ -1,0 +1,9 @@
+{
+  "name": "Gruenderzeit.Tests.PlayMode",
+  "rootNamespace": "Gruenderzeit.Tests",
+  "references": ["Gruenderzeit.Simulation", "Gruenderzeit.Gameplay", "Gruenderzeit.UI", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+  "overrideReferences": true,
+  "precompiledReferences": ["nunit.framework.dll"],
+  "autoReferenced": false,
+  "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}

@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "easy": {
+    "startMoneyCents": 150000,
+    "vanStartCondition": 0.7,
+    "creditLimitRatio": 0.75,
+    "startInterestRate": 0.10,
+    "needsDecayFactor": 0.7,
+    "costVolatilityFactor": 0.5,
+    "priceSensitivityFactor": 0.7,
+    "competitorBehavior": "passive",
+    "demolishRefundRatio": 0.8,
+    "insolvencyRule": "bankRescueOnce"
+  },
+  "normal": {
+    "startMoneyCents": 50000,
+    "vanStartCondition": 0.7,
+    "creditLimitRatio": 0.5,
+    "startInterestRate": 0.18,
+    "needsDecayFactor": 1.0,
+    "costVolatilityFactor": 1.0,
+    "priceSensitivityFactor": 1.0,
+    "competitorBehavior": "reactive",
+    "demolishRefundRatio": 0.7,
+    "insolvencyRule": "reloadLastSave"
+  },
+  "hard": {
+    "startMoneyCents": 50000,
+    "vanStartCondition": 0.4,
+    "creditLimitRatio": 0.3,
+    "startInterestRate": 0.25,
+    "needsDecayFactor": 1.4,
+    "costVolatilityFactor": 1.5,
+    "priceSensitivityFactor": 1.3,
+    "competitorBehavior": "aggressive",
+    "demolishRefundRatio": 0.5,
+    "insolvencyRule": "deleteSave"
+  }
+}
