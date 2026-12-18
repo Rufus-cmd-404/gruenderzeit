@@ -59,6 +59,21 @@ namespace Gruenderzeit.Tests
         }
 
         [UnityTest]
+        public IEnumerator Transporter_FacesForward_WithFourWheels()
+        {
+            var van = GameObject.Find("Van").transform;
+            Transform Wheel(string n) => System.Array.Find(van.GetComponentsInChildren<Transform>(), t => t.name == n);
+            var fl = Wheel("Wheel_FL"); var fr = Wheel("Wheel_FR"); var rl = Wheel("Wheel_RL"); var rr = Wheel("Wheel_RR");
+            Assert.IsNotNull(fl); Assert.IsNotNull(fr); Assert.IsNotNull(rl); Assert.IsNotNull(rr);
+            Assert.Greater(van.InverseTransformPoint(fl.position).z, van.InverseTransformPoint(rl.position).z, "Front zeigt nicht nach +Z");
+            Assert.Less(van.InverseTransformPoint(fl.position).x, van.InverseTransformPoint(fr.position).x, "links/rechts vertauscht");
+            var size = van.GetComponent<BoxCollider>().size;
+            Assert.That(size.z, Is.InRange(4.5f, 5f), "Länge");
+            Assert.That(size.y, Is.InRange(1.8f, 2.1f), "Höhe");
+            yield break;
+        }
+
+        [UnityTest]
         public IEnumerator Kiosk_AimShowsPrompt_AndBuyPutsItemInHand()
         {
             var interactor = Object.FindFirstObjectByType<Interactor>();

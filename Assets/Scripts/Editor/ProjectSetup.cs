@@ -147,24 +147,87 @@ namespace Gruenderzeit.EditorTools
         {
             var root = new GameObject("Van").transform;
             root.position = origin;
-            var paint = Mat("VanPaint", new Color(0.85f, 0.85f, 0.82f));
-            Box("Cargo", root, new Vector3(0f, 1.35f, -0.6f), new Vector3(2f, 2.1f, 3.6f), paint);
-            Box("Cab", root, new Vector3(0f, 1.1f, 1.8f), new Vector3(2f, 1.6f, 1.3f), paint);
-            Box("Windshield", root, new Vector3(0f, 1.5f, 2.46f), new Vector3(1.8f, 0.6f, 0.02f), Mat("Glass", new Color(0.2f, 0.25f, 0.3f)));
-            var tire = Mat("Tire", new Color(0.08f, 0.08f, 0.08f));
-            foreach (var p in new[] { new Vector3(-1f, 0.38f, 1.6f), new Vector3(1f, 0.38f, 1.6f), new Vector3(-1f, 0.38f, -1.6f), new Vector3(1f, 0.38f, -1.6f) })
+            var modelAsset = AssetDatabase.LoadAssetAtPath<GameObject>(TransporterModelPath);
+            if (modelAsset == null) throw new System.InvalidOperationException("Modell fehlt: " + TransporterModelPath);
+            var model = (GameObject)PrefabUtility.InstantiatePrefab(modelAsset);
+            model.transform.SetParent(root, false);
+
+            // Ausrichtung prüfen: Vorderräder müssen bei +Z liegen, sonst um 180° drehen.
+            var fl = FindDeep(model.transform, "Wheel_FL");
+            var rl = FindDeep(model.transform, "Wheel_RL");
+            if (fl == null || rl == null) throw new System.InvalidOperationException("Räder im Modell nicht gefunden");
+            if (root.InverseTransformPoint(fl.position).z < root.InverseTransformPoint(rl.position).z)
+                model.transform.localRotation = Quaternion.Euler(0f, 180f, 0f) * model.transform.localRotation;
+            // Linkslenker: linkes Vorderrad muss bei -X liegen.
+            if (root.InverseTransformPoint(fl.position).x > 0f)
+                Debug.LogWarning("[Gruenderzeit] Transporter: Wheel_FL liegt rechts – Seiten im Modell vertauscht?");
+
+            foreach (var r in model.GetComponentsInChildren<Renderer>())
             {
-                var wheel = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-                wheel.name = "Wheel";
-                wheel.transform.SetParent(root, false);
-                wheel.transform.localPosition = p;
-                wheel.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
-                wheel.transform.localScale = new Vector3(0.75f, 0.15f, 0.75f);
-                wheel.GetComponent<Renderer>().sharedMaterial = tire;
+                var mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++) mats[i] = VanMaterial(mats[i] != null ? mats[i].name : "");
+                r.sharedMaterials = mats;
             }
+
+            // Kollision: ein Kasten um die Karosserie (Innenraum begehbar ab M1)
+            var bounds = new Bounds(root.position, Vector3.zero);
+            foreach (var r in model.GetComponentsInChildren<Renderer>()) bounds.Encapsulate(r.bounds);
+            var col = root.gameObject.AddComponent<BoxCollider>();
+            col.center = root.InverseTransformPoint(bounds.center);
+            col.size = bounds.size;
+
             var info = root.gameObject.AddComponent<InfoInteractable>();
             Set(info, "promptText", "[E] Transporter");
             Set(info, "messageKey", "msg.van_locked");
+        }
+
+        const string TransporterModelPath = "Assets/Models/Vehicles/Transporter.fbx";
+
+        static Transform FindDeep(Transform t, string name)
+        {
+            if (t.name == name) return t;
+            foreach (Transform c in t)
+            {
+                var f = FindDeep(c, name);
+                if (f != null) return f;
+            }
+            return null;
+        }
+
+        /// <summary>Ersetzt die Modell-Materialien (Texturen fehlen) durch eigene, nach Material-Namen.</summary>
+        static Material VanMaterial(string name)
+        {
+            name = name.Replace(" (Instance)", "");
+            switch (name)
+            {
+                case "VW_Lack_Blau": return Mat("VanPaint", new Color(0.86f, 0.86f, 0.82f));
+                case "Autoglas": return GlassMat();
+                case "Innenraum": return Mat("VanInterior", new Color(0.36f, 0.36f, 0.35f));
+                case "Fahrerarmatur": return Mat("VanDashboard", new Color(0.14f, 0.14f, 0.15f));
+                case "Sitz_1":
+                case "Sitz_2": return Mat("VanSeat", new Color(0.24f, 0.24f, 0.27f));
+                case "Spiegel": return Mat("VanMirror", new Color(0.65f, 0.68f, 0.72f));
+                case "Wheel_Felge": return Mat("VanRim", new Color(0.62f, 0.62f, 0.6f));
+                case "Blinker": return Mat("VanIndicator", new Color(1f, 0.55f, 0.1f));
+                case "Licht_rot_2": return Mat("VanTailLight", new Color(0.75f, 0.08f, 0.06f));
+                case "Licht_Weiss": return Mat("VanHeadLight", new Color(0.95f, 0.95f, 0.9f));
+                default: return Mat("VanBlack", new Color(0.07f, 0.07f, 0.07f)); // Reifen, Gummi, Wischer, Lenkrad, Rest
+            }
+        }
+
+        static Material GlassMat()
+        {
+            var m = Mat("VanGlass", new Color(0.25f, 0.3f, 0.35f, 0.35f));
+            m.SetFloat("_Surface", 1f); // transparent
+            m.SetFloat("_Blend", 0f);
+            m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_ZWrite", 0f);
+            m.SetFloat("_Smoothness", 0.9f);
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            EditorUtility.SetDirty(m);
+            return m;
         }
 
         static void BuildBox(Vector3 pos)
