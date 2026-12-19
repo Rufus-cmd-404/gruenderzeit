@@ -45,10 +45,9 @@ namespace Gruenderzeit.Tests
             yield return WaitForEngine();
             van.SetTestInput(1f, 0f);
             yield return new WaitForSeconds(4f);
-            Assert.Greater(van.SpeedKmh, 25f, "beschleunigt zu schwach");
-            Assert.Less(van.SpeedKmh, 121f);
+            Assert.That(van.SpeedKmh, Is.InRange(15f, 35f), "beschleunigt zu schwach oder zu stark");
             Vector3 moved = van.transform.position - start;
-            Assert.Greater(Vector3.Dot(moved, van.transform.forward), 15f, "fährt nicht vorwärts");
+            Assert.Greater(Vector3.Dot(moved, van.transform.forward), 8f, "fährt nicht vorwärts");
             Assert.Less(Mathf.Abs(Vector3.Dot(moved, van.transform.right)), 2f, "zieht zur Seite");
             Assert.Less((float)Game.Sim.Vehicle("van_1").FuelLiters, fuelBefore, "kein Spritverbrauch");
 
@@ -64,6 +63,28 @@ namespace Gruenderzeit.Tests
             van.Exit();
             Assert.IsFalse(player.InVehicle);
             Assert.Less(Vector3.Distance(player.transform.position, van.transform.position), 4f);
+        }
+
+        /// <summary>Träger Transporter: gemächlich auf 50, bei 80 ist Schluss.</summary>
+        [UnityTest]
+        public IEnumerator FullThrottle_IsSlow_AndStopsAtTopSpeed()
+        {
+            var body = van.GetComponent<Rigidbody>();
+            body.position = new Vector3(40f, 0.1f, -13.8f); // Hauptstraße Richtung Osten
+            body.rotation = Quaternion.Euler(0f, 90f, 0f);
+            yield return new WaitForSeconds(0.5f);
+            van.SetTestInput(1f, 0f);
+            float to50 = 0f, to78 = 0f, top = 0f;
+            for (float t = 0f; t < 30f; t += Time.fixedDeltaTime)
+            {
+                yield return new WaitForFixedUpdate();
+                if (to50 == 0f && van.SpeedKmh >= 50f) to50 = t;
+                if (to78 == 0f && van.SpeedKmh >= 78f) to78 = t;
+                top = Mathf.Max(top, van.SpeedKmh);
+            }
+            Debug.Log($"[Tempotest] 0-50 in {to50:F1} s, 0-78 in {to78:F1} s, höchstens {top:F1} km/h");
+            Assert.That(to50, Is.InRange(7f, 13f));
+            Assert.That(top, Is.InRange(78f, 81f));
         }
 
         [UnityTest]
@@ -126,7 +147,7 @@ namespace Gruenderzeit.Tests
 
         /// <summary>Voller Lenkeinschlag und Lenkrichtungswechsel bei Tempo: kein Kippen, wenig Wanken, aber echte Kurven.</summary>
         [UnityTest]
-        public IEnumerator HardSteering_AtSpeed_StaysUpright([Values(40f, 80f, 115f)] float kmh, [Values(false, true)] bool loaded)
+        public IEnumerator HardSteering_AtSpeed_StaysUpright([Values(40f, 60f, 80f)] float kmh, [Values(false, true)] bool loaded)
         {
             var body = van.GetComponent<Rigidbody>();
             if (loaded) Game.Data.Vehicles.Find("transporter_used").MassKg = 2800; // Laderaum voll

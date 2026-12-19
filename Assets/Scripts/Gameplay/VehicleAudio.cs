@@ -9,7 +9,7 @@ namespace Gruenderzeit.Gameplay
     [RequireComponent(typeof(VehicleController))]
     public sealed class VehicleAudio : MonoBehaviour
     {
-        static readonly float[] GearTopKmh = { 18f, 38f, 62f, 92f, 130f };
+        static readonly float[] GearTopKmh = { 12f, 26f, 43f, 63f, 88f };
         /// <summary>Einstieg in die lange Startaufnahme: kurz bevor der Motor bei 2,0 s anspringt.</summary>
         const float StarterFrom = 1.5f;
         const float EffectFadeSeconds = 0.2f;

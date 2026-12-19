@@ -308,7 +308,7 @@ namespace Gruenderzeit.Gameplay
 
             // Raddrehmoment (inkl. Getriebe), fällt mit dem Tempo ab wie bei hochgeschalteten Gängen
             float speedRatio = Mathf.Clamp01(Mathf.Abs(SpeedKmh) / (float)def.MaxSpeedKmh);
-            float torque = (float)(def.MotorTorqueNm * Game.Sim.PerformanceFactor(vehicleId)) * (1f - 0.75f * speedRatio);
+            float torque = (float)(def.MotorTorqueNm * Game.Sim.PerformanceFactor(vehicleId)) * (1f - 0.6f * speedRatio);
             float motor = 0f, brake = 0f;
             if (!driven) brake = (float)def.BrakeTorqueNm; // geparkt
             else if (throttle > 0f)
