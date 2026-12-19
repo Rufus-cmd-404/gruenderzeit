@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "properties": [
+    {
+      "id": "hall_first", "priceCents": 120000, "x": 0, "z": -33,
+      "work": [
+        { "kind": "trash", "cleaning": true, "count": 8, "seconds": 1, "toolId": null, "materialCents": 0, "energy": 0.3, "requires": [] },
+        { "kind": "dirt", "cleaning": true, "count": 10, "seconds": 4, "toolId": "mop", "materialCents": 0, "energy": 0.5, "requires": [] },
+        { "kind": "crack", "cleaning": false, "count": 8, "seconds": 5, "toolId": "spatula", "materialCents": 600, "energy": 0.5, "requires": [] },
+        { "kind": "paint", "cleaning": false, "count": 8, "seconds": 8, "toolId": "roller", "materialCents": 1800, "energy": 0.8, "requires": ["crack"] },
+        { "kind": "floor", "cleaning": false, "count": 6, "seconds": 10, "toolId": "toolkit", "materialCents": 4500, "energy": 1, "requires": ["trash", "dirt"] },
+        { "kind": "light", "cleaning": false, "count": 4, "seconds": 6, "toolId": "toolkit", "materialCents": 3500, "energy": 0.5, "requires": [] }
+      ]
+    }
+  ]
+}

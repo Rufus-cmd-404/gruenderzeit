@@ -1,7 +1,7 @@
 # Entwicklungsfahrplan – Gründerzeit
 
 Grundlage: `CLAUDE.md` und das Konzept (https://claude.ai/artifact/2PsBXRJKcbTCre4mcjJQkw). Bei Widersprüchen gilt das Konzept.
-Stand: 18.12.2026. Dieser Fahrplan wird nach jedem Meilenstein mit dem Spieler-Feedback aktualisiert.
+Stand: 19.12.2026. Dieser Fahrplan wird nach jedem Meilenstein mit dem Spieler-Feedback aktualisiert.
 
 ## 1. Leitlinien für jeden Meilenstein
 
@@ -247,9 +247,14 @@ M0 ist abgenommen und in `main`. M1 läuft auf dem Branch `m1-das-hq`. Testkette
 - Transporter fahren, Sprit, Unfallschaden, Tankstelle, Werkstatt
 - Aufträge über das Handy (Tab): Angebote, Fristen, Strafen, Kundenruf, Pakete tragen, ein- und ausladen, Leuchtsäulen und Auftragsanzeige
 
+- Halle kaufen (1.200 USD), putzen und renovieren (Material ca. 600 USD), danach Feldbett zum Schlafen; Werte in `properties.json`
+
+**Schrift:** UI-Text nutzt die vorgebackene Schrift `Assets/UI/Fonts/InterUI.asset` mit dem Textgenerator `standard`. Nicht auf dynamische Schrift oder `advanced` umstellen: dann fehlten oder verzerrten sich Zeichen in der EXE bei etwa jedem siebten Start. Neue Sonderzeichen in `FontBaker.cs` ergänzen und `InterUI.asset` löschen, dann `Tools/unity.sh setup`.
+
+**EXE prüfen:** `Gruenderzeit.exe -autoshot <Ordner> [-autohall] [-shots "name:x,z,yaw;..."]` speichert Screenshots samt UI und beendet sich.
+
 **M1 offen, in dieser Reihenfolge:**
-1. Halle kaufen, putzen, renovieren
-2. Straßennetz, größere Karte, große Karte und Minimap mit Route (ersetzt die Luftlinie in `DistanceKm`)
-3. NPC-Gespräche (~30 Stränge)
-4. Tutorial-Aufgabenliste, Grundgeräusche, Radio
-5. Balance: Halle nach etwa 1,5 h erreichbar
+1. Straßennetz, größere Karte, große Karte und Minimap mit Route (ersetzt die Luftlinie in `DistanceKm`)
+2. NPC-Gespräche (~30 Stränge)
+3. Tutorial-Aufgabenliste, Grundgeräusche, Radio
+4. Balance: Halle nach etwa 1,5 h erreichbar

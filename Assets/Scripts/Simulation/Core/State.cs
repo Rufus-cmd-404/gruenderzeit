@@ -6,7 +6,7 @@ namespace Gruenderzeit.Simulation
     /// <summary>Kompletter Spielstand. Alles, was gespeichert wird, steht hier.</summary>
     public sealed class GameState
     {
-        public const int CurrentSaveVersion = 2; // 2: Fahrzeuge, Aufträge, Ruf
+        public const int CurrentSaveVersion = 3; // 2: Fahrzeuge, Aufträge, Ruf; 3: Gebäude
 
         public int SaveVersion { get; set; } = CurrentSaveVersion;
         public DifficultyLevel Difficulty { get; set; } = DifficultyLevel.Normal;
@@ -18,6 +18,15 @@ namespace Gruenderzeit.Simulation
         public List<VehicleState> Vehicles { get; set; } = new List<VehicleState>();
         public Reputation Reputation { get; set; } = new Reputation();
         public JobBoard Jobs { get; set; } = new JobBoard();
+        public List<PropertyState> Properties { get; set; } = new List<PropertyState>();
+    }
+
+    /// <summary>Ein Gebäude der Welt. Progress: Fortschritt 0–1 je Stelle, Schlüssel z. B. "dirt_3"; fehlend = unberührt.</summary>
+    public sealed class PropertyState
+    {
+        public string Id { get; set; }
+        public bool Owned { get; set; }
+        public Dictionary<string, double> Progress { get; set; } = new Dictionary<string, double>();
     }
 
     /// <summary>Ruf 0–100. Mitarbeiter, Presse und Anleger folgen ab M3.</summary>

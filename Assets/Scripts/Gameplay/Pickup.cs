@@ -8,8 +8,11 @@ namespace Gruenderzeit.Gameplay
     {
         [SerializeField] string itemId;
         [SerializeField] string nameKey = "object.box";
+        [SerializeField] string toolId;
 
         public string ItemId => itemId;
+        /// <summary>Werkzeug für WorkSpots, z. B. "mop", sonst null.</summary>
+        public string ToolId => string.IsNullOrEmpty(toolId) ? null : toolId;
         public string DisplayName => string.IsNullOrEmpty(itemId)
             ? GameManager.Instance.T(nameKey)
             : GameManager.Instance.Sim.ItemName(itemId);

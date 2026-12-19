@@ -25,6 +25,7 @@ namespace Gruenderzeit.EditorTools
             Directory.CreateDirectory(MaterialDir);
             AssetDatabase.Refresh();
 
+            FontBaker.Ensure();
             EnsurePanelSettings();
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             // Nach NewScene neu laden: Unity verwirft beim Szenenwechsel die Referenz auf frisch erzeugte Assets.
@@ -47,6 +48,7 @@ namespace Gruenderzeit.EditorTools
             SetArray(game, "dataFiles", dataFiles);
             Set(game, "parcelTemplate", BuildParcelTemplate());
             BuildLocations();
+            BuildHall();
 
             var interactor = BuildPlayer(new Vector3(0f, 0f, 2f));
 
@@ -377,8 +379,7 @@ namespace Gruenderzeit.EditorTools
         /// <summary>Graubox-Gebäude mit Abgabestelle für jede Adresse aus locations.json.</summary>
         static void BuildLocations()
         {
-            var data = Simulation.GameData.Load(name =>
-                File.ReadAllText(Directory.GetFiles("Assets/Data", name + ".json", SearchOption.AllDirectories)[0]));
+            var data = LoadData();
             var parent = new GameObject("Locations").transform;
             foreach (var l in data.Locations.Locations)
             {
@@ -405,11 +406,7 @@ namespace Gruenderzeit.EditorTools
                 label.transform.SetParent(holder, false);
                 label.transform.localPosition = new Vector3(0f, 2.8f, side * 1.1f);
                 label.transform.localRotation = Quaternion.Euler(0f, side > 0 ? 0f : 180f, 0f);
-                label.text = data.Texts.Get("location." + l.Id);
-                label.anchor = TextAnchor.MiddleCenter;
-                label.fontSize = 64;
-                label.characterSize = 0.08f;
-                label.color = home ? new Color(0.1f, 0.1f, 0.12f) : Color.white;
+                StyleText(label, data.Texts.Get("location." + l.Id), home ? new Color(0.1f, 0.1f, 0.12f) : Color.white);
 
                 var beacon = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                 beacon.name = "Beacon";
@@ -427,6 +424,148 @@ namespace Gruenderzeit.EditorTools
                 Set(jobPoint, "beacon", beacon);
             }
         }
+
+        static void StyleText(TextMesh label, string text, Color color)
+        {
+            label.font = AssetDatabase.LoadAssetAtPath<Font>(FontBaker.SourcePath);
+            label.text = text;
+            label.anchor = TextAnchor.MiddleCenter;
+            label.fontSize = 64;
+            label.characterSize = 0.08f;
+            label.color = color;
+            const string path = "Assets/Materials/WorldText.mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null)
+            {
+                mat = new Material(Shader.Find("Gruenderzeit/WorldText"));
+                AssetDatabase.CreateAsset(mat, path);
+            }
+            Set(label.gameObject.AddComponent<WorldText>(), "material", mat);
+        }
+
+        // ---------- Halle (HQ) ----------
+
+        /// <summary>Alte Halle zum Kaufen und Renovieren. Ursprung in der Mitte, Tor zur Straße (+Z).</summary>
+        static void BuildHall()
+        {
+            var data = LoadData();
+            const string id = "hall_first";
+            var def = data.Properties.Find(id);
+            var root = new GameObject("Hall").transform;
+            root.position = new Vector3((float)def.X, 0f, (float)def.Z);
+            const float w = 14f, d = 18f, h = 5f, t = 0.3f, gateW = 4.4f, gateH = 3.6f;
+            var wall = Mat("HallWall", new Color(0.5f, 0.47f, 0.43f));
+            Box("Base", root, new Vector3(0f, 0.02f, 0f), new Vector3(w, 0.04f, d), Mat("Concrete", default));
+            Box("Back", root, new Vector3(0f, h / 2, -d / 2), new Vector3(w, h, t), wall);
+            Box("Left", root, new Vector3(-w / 2, h / 2, 0f), new Vector3(t, h, d), wall);
+            Box("Right", root, new Vector3(w / 2, h / 2, 0f), new Vector3(t, h, d), wall);
+            float side = (w - gateW) / 2;
+            Box("FrontL", root, new Vector3(-(gateW + side) / 2, h / 2, d / 2), new Vector3(side, h, t), wall);
+            Box("FrontR", root, new Vector3((gateW + side) / 2, h / 2, d / 2), new Vector3(side, h, t), wall);
+            Box("FrontTop", root, new Vector3(0f, (h + gateH) / 2, d / 2), new Vector3(gateW, h - gateH, t), wall);
+            Box("Roof", root, new Vector3(0f, h + 0.1f, 0f), new Vector3(w + 0.6f, 0.2f, d + 0.6f), Mat("RoofTiles", default));
+            Box("Driveway", root, new Vector3(0f, 0.01f, d / 2 + 4.25f), new Vector3(5f, 0.02f, 8.5f), Mat("Pavement", default));
+            var gate = Box("Gate", root, new Vector3(0f, gateH / 2, d / 2), new Vector3(gateW, gateH, 0.12f), Mat("HallGate", new Color(0.42f, 0.3f, 0.22f)));
+
+            var sign = new GameObject("SaleSign").transform;
+            sign.SetParent(root, false);
+            sign.localPosition = new Vector3(3.6f, 0f, d / 2 + 1.5f);
+            Box("Post", sign, new Vector3(0f, 0.6f, 0f), new Vector3(0.1f, 1.2f, 0.1f), Mat("Wood", default));
+            Box("Board", sign, new Vector3(0f, 1.5f, 0f), new Vector3(1.9f, 0.7f, 0.08f), Mat("SaleBoard", new Color(0.95f, 0.85f, 0.25f)));
+            Set(sign.gameObject.AddComponent<SaleSign>(), "propertyId", id);
+            var label = new GameObject("Text").AddComponent<TextMesh>();
+            label.transform.SetParent(sign, false);
+            label.transform.localPosition = new Vector3(0f, 1.5f, 0.06f);
+            label.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            StyleText(label, data.Texts.Get("sign.for_sale"), new Color(0.1f, 0.1f, 0.12f));
+            label.characterSize = 0.035f;
+
+            // Arbeitsstellen: Anzahl kommt aus properties.json, die Orte von hier.
+            var floorOld = Mat("HallFloorOld", new Color(0.33f, 0.31f, 0.29f));
+            for (int i = 0; i < def.FindWork("floor").Count; i++)
+                Spot(Box("Floor_" + i, root, new Vector3(-4.55f + i % 3 * 4.55f, 0.05f, i < 3 ? 4.2f : -4.2f), new Vector3(4.5f, 0.02f, 8.3f), floorOld),
+                    id, "floor", i, WorkSpot.Effect.Recolor, new Color(0.62f, 0.66f, 0.68f));
+            var plaster = Mat("HallPlasterOld", new Color(0.55f, 0.5f, 0.42f));
+            for (int i = 0; i < def.FindWork("paint").Count; i++)
+                Spot(Box("Paint_" + i, root, new Vector3(i < 4 ? -6.82f : 6.82f, 2.1f, -6.3f + i % 4 * 4.2f), new Vector3(0.04f, 4f, 4.1f), plaster),
+                    id, "paint", i, WorkSpot.Effect.Recolor, new Color(0.95f, 0.94f, 0.9f));
+            var crackMat = Mat("HallCrack", new Color(0.12f, 0.1f, 0.09f));
+            for (int i = 0; i < def.FindWork("crack").Count; i++)
+            {
+                float z = -6.3f + i % 4 * 4.2f + (i % 2 == 0 ? 0.7f : -0.8f);
+                var crack = Box("Crack_" + i, root, new Vector3(i < 4 ? -6.79f : 6.79f, 1.3f + i % 3 * 0.35f, z), new Vector3(0.04f, 0.9f, 0.14f), crackMat);
+                crack.transform.localRotation = Quaternion.Euler(i % 2 == 0 ? 25f : -35f, 0f, 0f);
+                Spot(crack, id, "crack", i, WorkSpot.Effect.Vanish, default);
+            }
+            var dirt = Mat("HallDirt", new Color(0.16f, 0.12f, 0.08f));
+            for (int i = 0; i < def.FindWork("dirt").Count; i++)
+            {
+                var spot = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                Object.DestroyImmediate(spot.GetComponent<Collider>());
+                spot.AddComponent<BoxCollider>();
+                spot.name = "Dirt_" + i;
+                spot.transform.SetParent(root, false);
+                spot.transform.localPosition = new Vector3(i % 2 == 0 ? -3.2f + i % 3 * 0.6f : 2.6f + i % 3 * 0.7f, 0.07f, -6.2f + i * 1.4f);
+                spot.transform.localScale = new Vector3(1.1f + i % 3 * 0.25f, 0.008f, 0.8f + i % 4 * 0.2f);
+                spot.GetComponent<Renderer>().sharedMaterial = dirt;
+                Spot(spot, id, "dirt", i, WorkSpot.Effect.Vanish, default);
+            }
+            string[] trashMats = { "Cardboard", "Tire", "HallGate" };
+            for (int i = 0; i < def.FindWork("trash").Count; i++)
+            {
+                var trash = Box("Trash_" + i, root, new Vector3(i % 2 == 0 ? 5.3f - i * 0.1f : -5.4f + i * 0.1f, 0.28f, 6.5f - i * 1.6f),
+                    new Vector3(0.5f + i % 3 * 0.15f, 0.42f, 0.45f + i % 2 * 0.25f), Mat(trashMats[i % 3], default));
+                trash.transform.localRotation = Quaternion.Euler(0f, i * 37f, 0f);
+                Spot(trash, id, "trash", i, WorkSpot.Effect.Vanish, default);
+            }
+            var lampOff = Mat("HallLampOff", new Color(0.3f, 0.3f, 0.3f));
+            for (int i = 0; i < def.FindWork("light").Count; i++)
+            {
+                var pos = new Vector3(i % 2 == 0 ? -3.3f : 3.3f, 3.3f, i < 2 ? 4.2f : -4.2f);
+                Box("Cable", root, new Vector3(pos.x, (pos.y + h) / 2, pos.z), new Vector3(0.03f, h - pos.y, 0.03f), lampOff);
+                var lamp = Box("Light_" + i, root, pos, new Vector3(1.3f, 0.12f, 0.3f), lampOff);
+                var light = new GameObject("Glow").AddComponent<Light>();
+                light.transform.SetParent(root, false);
+                light.transform.localPosition = pos + Vector3.down * 0.2f;
+                light.type = LightType.Point;
+                light.range = 11f;
+                light.intensity = 6f;
+                light.color = new Color(1f, 0.96f, 0.88f);
+                light.enabled = false;
+                Spot(lamp, id, "light", i, WorkSpot.Effect.Light, new Color(1f, 0.98f, 0.85f), light);
+            }
+
+            Box("Workbench", root, new Vector3(2.5f, 0.5f, -8.3f), new Vector3(4.2f, 0.9f, 0.8f), Mat("Wood", default));
+            Tool(root, "mop", 0.9f, new Vector3(0.12f, 0.1f, 0.7f), new Color(0.35f, 0.6f, 0.8f));
+            Tool(root, "spatula", 1.9f, new Vector3(0.12f, 0.05f, 0.35f), new Color(0.75f, 0.75f, 0.78f));
+            Tool(root, "roller", 2.9f, new Vector3(0.3f, 0.12f, 0.4f), new Color(0.95f, 0.95f, 0.9f));
+            Tool(root, "toolkit", 4f, new Vector3(0.5f, 0.28f, 0.28f), new Color(0.8f, 0.15f, 0.12f));
+
+            var bed = Box("FieldBed", root, new Vector3(-4.5f, 0.35f, -7.9f), new Vector3(2.1f, 0.4f, 1f), Mat("Blanket", default));
+            bed.AddComponent<Bed>();
+
+            var building = root.gameObject.AddComponent<PropertyBuilding>();
+            Set(building, "propertyId", id);
+            Set(building, "gate", gate);
+            Set(building, "saleSign", sign.gameObject);
+            Set(building, "finishedOnly", bed);
+        }
+
+        static void Spot(GameObject go, string property, string kind, int index, WorkSpot.Effect effect, Color done, Light light = null) =>
+            go.AddComponent<WorkSpot>().EditorSetup(property, kind, index, effect, done, light);
+
+        static void Tool(Transform root, string toolId, float x, Vector3 size, Color color)
+        {
+            var go = Box("Tool_" + toolId, root, new Vector3(x, 0.96f + size.y / 2, -8.25f), size, Mat("Tool_" + toolId, color));
+            go.AddComponent<Rigidbody>().mass = 2f;
+            var pickup = go.AddComponent<Pickup>();
+            Set(pickup, "toolId", toolId);
+            Set(pickup, "nameKey", "tool." + toolId);
+            go.AddComponent<ToolHome>();
+        }
+
+        static Simulation.GameData LoadData() => Simulation.GameData.Load(name =>
+            File.ReadAllText(Directory.GetFiles("Assets/Data", name + ".json", SearchOption.AllDirectories)[0]));
 
         static void BuildGasStation(Vector3 origin)
         {

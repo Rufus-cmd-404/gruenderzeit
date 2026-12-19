@@ -41,6 +41,7 @@ namespace Gruenderzeit.Gameplay
             var mouse = Mouse.current;
             if (kb == null || mouse == null) return;
             if (kb.eKey.wasPressedThisFrame && target != null) target.Interact(this);
+            if (kb.eKey.isPressed && target is IWorkable workable) workable.Work(this, Time.deltaTime);
             if (kb.fKey.wasPressedThisFrame && target is VehicleController vehicle && !Player.InVehicle) vehicle.Enter(Player);
             if (mouse.leftButton.wasPressedThisFrame) UseHeld();
             if (kb.gKey.wasPressedThisFrame) Drop();

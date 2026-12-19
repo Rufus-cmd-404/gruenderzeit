@@ -1,1 +1,6 @@
 @import url("unity-theme://default");
+/* Vorgebackene Schrift: dynamische Zeichen gingen beim Start zufällig kaputt. */
+:root {
+    -unity-font-definition: url("/Assets/UI/Fonts/InterUI.asset");
+    -unity-text-generator: standard; /* der "advanced"-Generator kann keine festen Schriften */
+}

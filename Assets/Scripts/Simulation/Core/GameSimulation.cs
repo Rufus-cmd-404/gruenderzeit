@@ -47,6 +47,7 @@ namespace Gruenderzeit.Simulation
             };
             state.Reputation.Customers = data.Jobs.StartReputation;
             AddStartVehicle(data, state);
+            AddMissingProperties(data, state);
             var sim = new GameSimulation(data, state);
             sim.FillOffers();
             return sim;
@@ -137,6 +138,7 @@ namespace Gruenderzeit.Simulation
             int version = state.SaveVersion;
             state.SaveVersion = GameState.CurrentSaveVersion;
             if (state.Vehicles.Count == 0) AddStartVehicle(data, state); // M0-Spielstände kennen noch keine Fahrzeuge
+            AddMissingProperties(data, state);
             var sim = new GameSimulation(data, state);
             if (version < 2)
             {

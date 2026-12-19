@@ -114,8 +114,8 @@ namespace Gruenderzeit.UI
         string JobsText()
         {
             var sim = Game.Sim;
-            if (sim.State.Jobs.Active.Count == 0) return Game.T("hud.phone_hint");
             var sb = new System.Text.StringBuilder();
+            if (sim.State.Jobs.Active.Count == 0) sb.Append(Game.T("hud.phone_hint"));
             foreach (var job in sim.State.Jobs.Active)
             {
                 var target = sim.NextLocation(job);
@@ -127,6 +127,10 @@ namespace Gruenderzeit.UI
                 float meters = Vector2.Distance(new Vector2(p.x, p.z), new Vector2((float)target.X, (float)target.Z));
                 sb.Append('\n').Append(Game.T("hud.job_target", Mathf.RoundToInt(meters), PhoneController.RemainingText(job)));
             }
+            foreach (var p in sim.State.Properties)
+                if (p.Owned && !sim.IsPropertyFinished(p.Id))
+                    sb.Append("\n\n").Append(Game.T("hud.property", Game.T("property." + p.Id),
+                        (int)(sim.WorkProgress(p.Id, true) * 100), (int)(sim.WorkProgress(p.Id, false) * 100)));
             return sb.ToString();
         }
 
