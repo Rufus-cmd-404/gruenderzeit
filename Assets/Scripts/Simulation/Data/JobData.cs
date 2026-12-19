@@ -3,6 +3,7 @@ using System.Collections.Generic;
 namespace Gruenderzeit.Simulation
 {
     public enum LocationKind { Business, Home }
+    public enum LocationBuilding { House, Shop, Warehouse }
 
     /// <summary>Adresse in der Welt (Assets/Data/locations.json), Meter.</summary>
     public sealed class LocationDefinition
@@ -11,8 +12,9 @@ namespace Gruenderzeit.Simulation
         public LocationKind Kind { get; set; }
         public double X { get; set; }
         public double Z { get; set; }
-        /// <summary>Gebäude hinter dem Abgabepunkt: 1 = nördlich (+Z), -1 = südlich.</summary>
-        public int BuildingSide { get; set; }
+        /// <summary>Richtung von der Straße ins Gebäude in Grad: 0 = Norden, 90 = Osten.</summary>
+        public double Yaw { get; set; }
+        public LocationBuilding Building { get; set; }
     }
 
     public sealed class LocationCatalog

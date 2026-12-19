@@ -50,9 +50,13 @@ namespace Gruenderzeit.EditorTools
             Set(game, "parcelTemplate", BuildParcelTemplate());
             BuildLocations();
             BuildHall();
+            FillCity(GameObject.Find("Street").transform);
+            BuildForest(GameObject.Find("Street").transform);
+            BuildWorldMap();
 
             var interactor = BuildPlayer(new Vector3(0f, 0f, 2f));
 
+            Set(new GameObject("Navigator").AddComponent<Navigator>(), "viewer", interactor.transform);
             SetupLook(RenderSettings.sun, interactor.GetComponent<Camera>());
             BuildAudio();
 
@@ -74,6 +78,12 @@ namespace Gruenderzeit.EditorTools
             worldMenuDoc.sortingOrder = 2;
             Set(worldMenu.AddComponent<WorldMenuController>(), "styleSheet", AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Hud.uss"));
 
+            var map = new GameObject("Map");
+            var mapDoc = map.AddComponent<UIDocument>();
+            mapDoc.panelSettings = panel;
+            mapDoc.sortingOrder = 3;
+            Set(map.AddComponent<MapController>(), "styleSheet", AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Hud.uss"));
+
             if (hud.GetComponent<UIDocument>().panelSettings == null) throw new System.InvalidOperationException("HUD ohne PanelSettings");
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
@@ -94,10 +104,9 @@ namespace Gruenderzeit.EditorTools
 
             var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
             ground.name = "Ground";
-            ground.transform.localScale = new Vector3(40f, 1f, 40f);
+            ground.transform.localScale = new Vector3(120f, 1f, 100f);
             ground.GetComponent<Renderer>().sharedMaterial = Mat("Grass", new Color(0.36f, 0.45f, 0.28f));
 
-            Box("Road", null, new Vector3(0f, 0.01f, -12f), new Vector3(400f, 0.02f, 7f), Mat("Asphalt", new Color(0.22f, 0.22f, 0.23f)));
             Box("Path", null, new Vector3(0f, 0.01f, 2f), new Vector3(34f, 0.02f, 2f), Mat("Pavement", new Color(0.55f, 0.54f, 0.5f)));
         }
 
@@ -422,25 +431,26 @@ namespace Gruenderzeit.EditorTools
             foreach (var l in data.Locations.Locations)
             {
                 bool home = l.Kind == Simulation.LocationKind.Home;
+                // Lokal liegt das Gebäude bei +Z, die Straße bei -Z
                 var root = new GameObject(l.Id).transform;
                 root.SetParent(parent, false);
-                root.position = new Vector3((float)l.X, 0f, (float)l.Z);
-                float side = l.BuildingSide;
-                AddressBuilding(root, data.Locations.Locations.IndexOf(l), home, side);
+                root.SetPositionAndRotation(new Vector3((float)l.X, 0f, (float)l.Z), Quaternion.Euler(0f, (float)l.Yaw, 0f));
+                const float side = 1f;
+                AddressBuilding(root, data.Locations.Locations.IndexOf(l), l.Building);
 
                 var point = Box("Counter", root, new Vector3(0f, 0.5f, side * 0.6f), new Vector3(1.2f, 1f, 0.6f), Mat("Counter", default));
                 point.name = "JobPoint";
                 // Skalierung auf ein eigenes Objekt legen, damit Schild und Leuchtsäule nicht verzerrt werden
                 var holder = new GameObject("JobPoint_" + l.Id).transform;
                 holder.SetParent(root, false);
-                point.transform.SetParent(holder, true);
+                point.transform.SetParent(holder, false);
 
                 var label = new GameObject("Sign").AddComponent<TextMesh>();
                 label.transform.SetParent(holder, false);
                 label.transform.localPosition = new Vector3(0f, 2.75f, side * 0.98f);
                 Decor(Box("SignBoard", holder, new Vector3(0f, 2.75f, side * 1.08f), new Vector3(5.2f, 0.75f, 0.16f),
                     home ? PlainMat("SignHome", new Color(0.2f, 0.24f, 0.22f), 0.3f) : PlainMat("SignBusiness", new Color(0.1f, 0.18f, 0.32f), 0.3f)));
-                label.transform.localRotation = Quaternion.Euler(0f, side > 0 ? 0f : 180f, 0f);
+                label.transform.localRotation = Quaternion.identity;
                 StyleText(label, data.Texts.Get("location." + l.Id), Color.white);
                 label.characterSize = 0.065f;
 

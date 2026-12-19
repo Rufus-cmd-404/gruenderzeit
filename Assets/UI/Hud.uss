@@ -72,7 +72,8 @@
 .gauges { flex-direction: row; margin-top: 8px; }
 .gauge { width: 46px; height: 46px; margin-right: 10px; align-items: center; justify-content: center; }
 .gauge .icon { width: 20px; height: 20px; }
-.vehicle { position: absolute; left: 28px; bottom: 24px; }
+.corner { position: absolute; left: 28px; bottom: 24px; flex-direction: row; align-items: flex-end; }
+.vehicle { }
 .speed-row { flex-direction: row; align-items: flex-end; }
 .speed { color: var(--text); font-size: 54px; -unity-font-style: bold; text-shadow: 0 1px 5px rgba(0, 0, 0, 0.7); }
 .speed-unit { color: var(--text); font-size: 16px; margin: 0 0 12px 4px; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); }
@@ -101,6 +102,28 @@
 .leather-seam { height: 60px; border-width: 1px; border-color: rgba(230, 200, 160, 0.4); border-radius: 6px; }
 .money-delta { position: absolute; right: 60px; bottom: 112px; font-size: 24px; -unity-font-style: bold; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8); }
 
+/* ---------- Karte ---------- */
+.map { overflow: hidden; background-color: rgb(33, 38, 41); }
+.map-layer { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
+.marker { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; align-items: center; justify-content: center; border-radius: 15px; }
+.marker .icon { width: 18px; height: 18px; }
+.marker-place { background-color: rgba(27, 30, 36, 0.9); border-width: 1px; border-color: rgba(255, 255, 255, 0.35); }
+.marker-job { background-color: var(--accent); }
+.marker-job .icon { color: var(--accent-dark); }
+.marker-flag { background-color: var(--text); }
+.marker-flag .icon { color: var(--surface); }
+.map-big .marker:hover { scale: 1.25; }
+.minimap { margin-right: 26px; }
+.minimap-view { width: 230px; height: 230px; border-radius: 115px; border-width: 4px; border-color: rgba(18, 20, 24, 0.95); }
+.minimap-view .marker { width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 12px; }
+.minimap-view .marker .icon { width: 14px; height: 14px; }
+.minimap-view .marker-place { width: 18px; height: 18px; margin: -9px 0 0 -9px; }
+.minimap-view .marker-place .icon { width: 11px; height: 11px; }
+.minimap-below { flex-direction: row; align-items: center; justify-content: center; margin-top: 8px; }
+.minimap-distance { color: var(--accent); font-size: 20px; -unity-font-style: bold; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8); margin-right: 14px; }
+.map-panel { width: 1400px; height: 980px; padding: 16px 20px 20px 20px; background-color: var(--surface); border-radius: 18px; }
+.map-big { flex-grow: 1; border-radius: var(--radius); }
+
 /* ---------- Handy ---------- */
 .phone { position: absolute; right: 60px; bottom: 140px; width: 400px; height: 740px; background-color: var(--surface); border-radius: 36px; border-width: 8px; border-color: rgb(10, 11, 14); padding: 14px 16px; }
 .phone-bar { flex-shrink: 0; flex-direction: row; justify-content: space-between; padding: 0 8px; margin-bottom: 14px; }
@@ -124,6 +147,8 @@
 .tile-vehicle:hover { background-color: rgb(68, 130, 206); }
 .tile-property { background-color: rgb(138, 82, 158); }
 .tile-property:hover { background-color: rgb(156, 98, 176); }
+.tile-map { background-color: rgb(58, 128, 124); }
+.tile-map:hover { background-color: rgb(74, 148, 143); }
 .badge { position: absolute; right: -6px; top: -6px; min-width: 26px; height: 26px; color: white; font-size: 14px; -unity-font-style: bold; -unity-text-align: middle-center; background-color: rgb(222, 70, 58); border-radius: 13px; padding: 0 6px; }
 .route-name { font-size: 16px; -unity-font-style: bold; margin: 2px 0 2px 6px; }
 .phone-cancel { height: 34px; font-size: 14px; color: var(--bad); background-color: rgba(238, 108, 92, 0.14); }

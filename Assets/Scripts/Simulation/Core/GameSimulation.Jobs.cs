@@ -25,13 +25,12 @@ namespace Gruenderzeit.Simulation
         /// <summary>Nächstes Ziel: erst alles abholen, dann abliefern.</summary>
         public LocationDefinition NextLocation(JobState j) => Data.Locations.Find(j.AtPickup > 0 ? j.FromId : j.ToId);
 
-        /// <summary>Entfernung in km (Luftlinie, bis das Straßennetz da ist).</summary>
+        /// <summary>Fahrstrecke über das Straßennetz in km.</summary>
         public double DistanceKm(string fromId, string toId)
         {
             var a = Data.Locations.Find(fromId);
             var b = Data.Locations.Find(toId);
-            double dx = a.X - b.X, dz = a.Z - b.Z;
-            return Math.Sqrt(dx * dx + dz * dz) / 1000.0;
+            return Data.Roads.Route(new MapPoint(a.X, a.Z), new MapPoint(b.X, b.Z)).Length / 1000.0;
         }
 
         // ---------- Angebote ----------

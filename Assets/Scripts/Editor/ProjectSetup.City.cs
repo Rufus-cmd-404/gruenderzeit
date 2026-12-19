@@ -158,11 +158,13 @@ namespace Gruenderzeit.EditorTools
         };
 
         /// <summary>Haus und gepflasterter Vorplatz für eine Adresse.</summary>
-        static void AddressBuilding(Transform root, int number, bool home, float side)
+        static void AddressBuilding(Transform root, int number, LocationBuilding building)
         {
-            float front = root.position.z + side * 1.2f, edge = side > 0 ? -6f : -18f;
-            KitBuilding(home ? (number % 2 == 0 ? 8 : 6) : 12, root, root.position.x, front, side, Walls[number % Walls.Length]);
-            Box("Forecourt", root, new Vector3(0f, 0.01f, (edge + front) / 2f - root.position.z), new Vector3(15.6f, 0.02f, Mathf.Abs(front - edge)), Mat("Pavement", default));
+            Vector3 front = root.TransformPoint(new Vector3(0f, 0f, 1.2f));
+            float yaw = root.eulerAngles.y;
+            if (building == LocationBuilding.Warehouse) Warehouse(root, front, yaw, 18f, 22f, number * 4 + 3);
+            else PlaceHouse(building == LocationBuilding.Shop ? 12 : number % 2 == 0 ? 8 : 6, root, front, yaw, Walls[number % Walls.Length]);
+            Box("Forecourt", root, new Vector3(0f, 0.01f, -0.9f), new Vector3(15.6f, 0.02f, 4.2f), Mat("Pavement", default));
         }
 
         // ---------- Straße ----------
@@ -170,32 +172,15 @@ namespace Gruenderzeit.EditorTools
         static void BuildStreet()
         {
             var root = new GameObject("Street").transform;
-            Box("SidewalkNorth", root, new Vector3(0f, 0.015f, -7.25f), new Vector3(400f, 0.03f, 2.5f), Mat("Pavement", default));
-            Box("SidewalkSouth", root, new Vector3(0f, 0.015f, -16.75f), new Vector3(400f, 0.03f, 2.5f), Mat("Pavement", default));
-            var kerb = TexturedMat("Kerb", "Concrete", 2f, new Color(0.85f, 0.84f, 0.82f));
-            foreach (float z in new[] { -8.55f, -15.45f })
-                Decor(Box("Kerb", root, new Vector3(0f, 0.03f, z), new Vector3(400f, 0.06f, 0.16f), kerb));
-            var paint = PlainMat("RoadPaint", new Color(0.82f, 0.82f, 0.78f), 0.2f);
-            for (float x = -150f; x <= 150f; x += 6f)
-                Decor(Box("Lane", root, new Vector3(x, 0.021f, -12f), new Vector3(3f, 0.012f, 0.14f), paint));
-
-            // Laternen am nördlichen Gehweg, Ausleger zur Straße
-            for (float x = -126f; x <= 126f; x += 36f)
-            {
-                var lamp = Model("Street_Light_A_05", "StreetLights", root, new Vector3(x, 0f, -8.1f), 0f, 2f);
-                var arm = RendererBounds(lamp).center - lamp.transform.position;
-                lamp.transform.rotation = Quaternion.Euler(0f, Vector3.SignedAngle(new Vector3(arm.x, 0f, arm.z), Vector3.back, Vector3.up), 0f) * lamp.transform.rotation;
-                ReplaceColliders(lamp, false);
-                Post("LampPost", root, new Vector3(x, 1.5f, -8.1f), 0.12f, 3f);
-            }
+            BuildRoads(root);
+            BuildLamps(root);
 
             // Bäume: zwischen den Häusern und im Park; die Teststrecke vor dem Transporter bleibt frei
             (string pack, string name)[] trees = { ("Ash", "Ash 4"), ("Ash", "Ash 8"), ("Birch", "Birch 2"), ("Ash", "Ash 5"), ("Birch", "Birch 3") };
             float[,] spots =
             {
                 { -36.5f, 3 }, { 36.5f, 3 }, { -19.6f, 3.5f }, { 18.5f, 4 }, { -22, 22 }, { -9, 22 }, { 9, 24 }, { 17, 27 },
-                { -14, 34 }, { 13, 40 }, { 30, 34 }, { -40, 36 }, { 46, 30 }, { -60, 34 }, { 64, 36 }, { 14, -27 }, { -15, -27 }, { -18, -42 }, { 17, -44 },
-                { 98, 4 }, { -98, 4 }, { 98, -26 }, { -98, -26 },
+                { -14, 34 }, { 13, 40 }, { 30, 34 }, { -27, 46 }, { -20, 62 }, { 12, 58 }, { -28, 78 }, { 15, 80 }, { -12, 82 }, { -40, 36 }, { 46, 30 }, { -60, 34 }, { 64, 36 }, { 14, -27 }, { -15, -27 }, { -18, -42 }, { 17, -44 },
             };
             for (int i = 0; i < spots.GetLength(0); i++)
             {
@@ -203,14 +188,6 @@ namespace Gruenderzeit.EditorTools
                 var tree = Model(trees[i % trees.Length].name, "Trees/Prefabs/URP", root, pos, i * 67f, 1.15f + i % 4 * 0.12f);
                 ReplaceColliders(tree, false);
                 Post("Trunk", root, pos + Vector3.up * 1.2f, 0.25f, 2.6f);
-            }
-
-            // Baumreihen am Kartenrand verdecken den leeren Horizont
-            for (int i = 0; i < 44; i++)
-            {
-                var tree = Model(trees[i % trees.Length].name, "Trees/Prefabs/URP", root,
-                    new Vector3(-172f + i / 2 * 16.4f, 0f, (i % 2 == 0 ? 112f : -104f) + i * 7 % 11), i * 51f, 1.5f + i % 3 * 0.2f);
-                ReplaceColliders(tree, false);
             }
 
             // Garten der Mutter und Bänke am Weg
@@ -250,15 +227,6 @@ namespace Gruenderzeit.EditorTools
             Prop("Cable_Spool", new Vector3(-9.2f, 0f, -27.4f), 30f, 0.6f);
             Prop("Cone_Small", new Vector3(22.4f, 0f, -16.2f), 0f, 0.75f);
             Prop("Cone_Small", new Vector3(37.6f, 0f, -16.2f), 20f, 0.75f);
-
-            // Häuserzeilen im Hintergrund
-            int[] back = { 5, 14, 10, 5, 14, 11 };
-            float[] backX = { -96f, -62f, -26f, 26f, 58f, 94f };
-            for (int i = 0; i < back.Length; i++)
-            {
-                KitBuilding(back[i], root, backX[i], 72f + i % 2 * 5f, 1f, Walls[(i * 2 + 1) % Walls.Length]);
-                KitBuilding(back[(i + 2) % back.Length], root, backX[i], -62f - i % 2 * 6f, -1f, Walls[i * 3 % Walls.Length]);
-            }
 
             void Prop(string name, Vector3 pos, float yaw, float scale)
             {
@@ -328,7 +296,7 @@ namespace Gruenderzeit.EditorTools
             var data = cam.GetUniversalAdditionalCameraData();
             data.renderPostProcessing = true;
             data.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
-            cam.farClipPlane = 600f;
+            cam.farClipPlane = 440f; // dahinter ist alles im Dunst
 
             var rp = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>("Assets/Settings/PC_RPAsset.asset");
             rp.shadowDistance = 110f;

@@ -138,6 +138,18 @@
     "unit.meters": "{0} m",
     "unit.km": "{0} km",
     "prompt.shop": "[E] Kiosk",
-    "prompt.property": "[E] {0}"
+    "prompt.property": "[E] {0}",
+    "location.loc_pharmacy": "Löwen-Apotheke",
+    "location.loc_bakery": "Bäckerei Krume",
+    "location.loc_bookshop": "Buchladen Seite 8",
+    "location.loc_car_parts": "Autoteile Kessler",
+    "location.loc_furniture": "Möbelhaus Lindner",
+    "location.loc_home_fischer": "Familie Fischer",
+    "location.loc_home_novak": "Familie Novak",
+    "location.loc_home_kaya": "Familie Kaya",
+    "location.loc_home_rossi": "Familie Rossi",
+    "map.title": "Karte",
+    "hud.map_hint": "[M] Karte",
+    "place.home": "Zuhause"
   }
 }

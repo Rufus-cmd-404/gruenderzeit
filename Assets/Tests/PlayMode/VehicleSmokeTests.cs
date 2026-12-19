@@ -131,7 +131,7 @@ namespace Gruenderzeit.Tests
             var body = van.GetComponent<Rigidbody>();
             if (loaded) Game.Data.Vehicles.Find("transporter_used").MassKg = 2800; // Laderaum voll
             van.SetTestInput(0f, 0f);
-            body.position = new Vector3(110f, 0.1f, 60f); // freie Wiese
+            body.position = new Vector3(-330f, 0.1f, 60f); // freie Wiese
             body.rotation = Quaternion.identity;
             yield return new WaitForSeconds(0.5f);
             body.linearVelocity = van.transform.forward * kmh / 3.6f;

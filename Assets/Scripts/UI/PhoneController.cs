@@ -138,10 +138,7 @@ namespace Gruenderzeit.UI
             foreach (var app in new[] { App.Jobs, App.Bank, App.Vehicle, App.Property })
             {
                 var target = app;
-                string id = app.ToString().ToLowerInvariant();
-                var cell = Ui.Add(grid, new VisualElement(), "phone-cell");
-                var tile = Ui.AddIconButton(cell, id, () => OpenApp(target), "phone-tile", "tile-" + id);
-                Ui.Add(cell, new Label(AppName(app)), "phone-tile-name");
+                var tile = Tile(grid, app.ToString().ToLowerInvariant(), AppName(app), () => OpenApp(target));
                 if (app != App.Jobs) continue;
                 var badge = Ui.Add(tile, new Label(), "badge");
                 badge.pickingMode = PickingMode.Ignore;
@@ -151,6 +148,15 @@ namespace Gruenderzeit.UI
                     Visible(badge, sim.State.Jobs.Active.Count > 0);
                 });
             }
+            Tile(grid, "map", Game.T("map.title"), () => Game.SetMapOpen(true));
+        }
+
+        static Button Tile(VisualElement grid, string id, string name, Action open)
+        {
+            var cell = Ui.Add(grid, new VisualElement(), "phone-cell");
+            var tile = Ui.AddIconButton(cell, id, open, "phone-tile", "tile-" + id);
+            Ui.Add(cell, new Label(name), "phone-tile-name");
+            return tile;
         }
 
         // ---------- Aufträge ----------

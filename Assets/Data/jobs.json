@@ -21,7 +21,7 @@
       "id": "job_courier_express", "weight": 3, "fromKind": "business", "toKind": "business",
       "minItems": 1, "maxItems": 1, "itemWeightKg": 2, "minReputation": 30,
       "basePayCents": 3200, "payPerItemCents": 0, "payPerKmCents": 3500,
-      "baseMinutes": 75, "minutesPerItem": 0, "minutesPerKm": 90,
+      "baseMinutes": 100, "minutesPerItem": 0, "minutesPerKm": 90,
       "penaltyCents": 2500, "reputationGain": 1.5, "reputationLoss": 5
     },
     {

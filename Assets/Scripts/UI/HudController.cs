@@ -11,15 +11,19 @@ namespace Gruenderzeit.UI
     {
         const float ToastSeconds = 2.5f;
         const float JobsRefreshSeconds = 0.25f;
+        const float MinimapPixelsPerMeter = 1.05f, MinimapPixelsDriving = 0.7f;
 
         [SerializeField] StyleSheet styleSheet;
         [SerializeField] Interactor interactor;
 
         Label dayLabel, timeLabel, moneyLabel, moneyDelta, toastLabel, speedLabel;
         Gauge hunger, thirst, energy, fuel, condition;
-        VisualElement menuOverlay, vehiclePanel, vehicleHint, promptRow, jobsPanel, phoneHint, night;
+        MapView minimap;
+        Label mapDistance;
+        VisualElement minimapBox, mapHint, menuOverlay, vehiclePanel, vehicleHint, promptRow, jobsPanel, phoneHint, night;
         string shownPrompt = "";
-        bool promptVisible = true, wasDriving, showPhoneHint;
+        bool promptVisible = true, wasDriving, showPhoneHint, wasNavigating;
+        float minimapScale = MinimapPixelsPerMeter;
         float toastUntil, deltaUntil, nextJobsRefresh;
         long lastBalance, delta;
 
@@ -42,7 +46,16 @@ namespace Gruenderzeit.UI
             thirst = Ui.Add(needs, new Gauge("water", Ui.Water));
             energy = Ui.Add(needs, new Gauge("energy", Ui.Energy));
 
-            vehiclePanel = Ui.Add(root, new VisualElement(), "vehicle");
+            // Unten links: Minimap (nur mit Ziel), daneben der Tacho
+            var corner = Ui.Add(root, new VisualElement(), "corner");
+            minimapBox = Ui.Add(corner, new VisualElement(), "minimap");
+            minimap = Ui.Add(minimapBox, new MapView(), "minimap-view");
+            var below = Ui.Add(minimapBox, new VisualElement(), "minimap-below");
+            mapDistance = Ui.Add(below, new Label(), "minimap-distance");
+            mapHint = Ui.Add(below, new VisualElement(), "rich");
+            Ui.SetRich(mapHint, Game.T("hud.map_hint"));
+
+            vehiclePanel = Ui.Add(corner, new VisualElement(), "vehicle");
             var speed = Ui.Add(vehiclePanel, new VisualElement(), "speed-row");
             speedLabel = Ui.Add(speed, new Label(), "speed");
             Ui.Add(speed, new Label(Game.T("hud.kmh")), "speed-unit");
@@ -132,12 +145,29 @@ namespace Gruenderzeit.UI
             }
             wasDriving = vehicle != null;
 
+            UpdateMinimap();
             if (Game.PhoneOpen) showPhoneHint = false;
             Visible(phoneHint, showPhoneHint);
             if (Time.unscaledTime >= nextJobsRefresh) { nextJobsRefresh = Time.unscaledTime + JobsRefreshSeconds; RefreshJobs(); }
             UpdatePrompt();
             Visible(night, Game.Sim.IsDayOver);
             Visible(toastLabel, Time.unscaledTime <= toastUntil);
+        }
+
+        void UpdateMinimap()
+        {
+            var nav = Navigator.Instance;
+            bool show = nav.HasTarget && !Game.MapOpen;
+            Visible(minimapBox, show);
+            if (show)
+            {
+                if (!wasNavigating) Visible(mapHint, Hints.ShouldShow("map"));
+                // Im Fahrzeug weiter herauszoomen
+                minimapScale = Mathf.Lerp(minimapScale, VehicleController.Driven != null ? MinimapPixelsDriving : MinimapPixelsPerMeter, Time.unscaledDeltaTime * 3f);
+                minimap.Show(nav.Position, minimapScale, nav.Heading);
+                mapDistance.text = Game.T("unit.meters", Mathf.RoundToInt(nav.Distance));
+            }
+            wasNavigating = show;
         }
 
         void UpdatePrompt()
@@ -187,8 +217,7 @@ namespace Gruenderzeit.UI
             {
                 var target = sim.NextLocation(job);
                 bool pickup = job.AtPickup > 0;
-                var p = interactor.transform.position;
-                float meters = Vector2.Distance(new Vector2(p.x, p.z), new Vector2((float)target.X, (float)target.Z));
+                float meters = Navigator.Instance.DistanceTo(Navigator.PositionOf(target));
                 var card = Ui.Add(jobsPanel, new VisualElement(), "job");
                 Ui.Add(card, new Icon(pickup ? "pickup" : "deliver"), "job-icon");
                 var texts = Ui.Add(card, new VisualElement());

@@ -1,14 +1,23 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "locations": [
-    { "id": "loc_wholesale", "kind": "business", "x": 62, "z": -21, "buildingSide": -1 },
-    { "id": "loc_printshop", "kind": "business", "x": -62, "z": -21, "buildingSide": -1 },
-    { "id": "loc_online_store", "kind": "business", "x": 45, "z": -3, "buildingSide": 1 },
-    { "id": "loc_flower_shop", "kind": "business", "x": -45, "z": -3, "buildingSide": 1 },
-    { "id": "loc_home_mueller", "kind": "home", "x": 80, "z": -3, "buildingSide": 1 },
-    { "id": "loc_home_schmidt", "kind": "home", "x": -80, "z": -3, "buildingSide": 1 },
-    { "id": "loc_home_lehmann", "kind": "home", "x": 82, "z": -21, "buildingSide": -1 },
-    { "id": "loc_home_yilmaz", "kind": "home", "x": -82, "z": -21, "buildingSide": -1 },
-    { "id": "loc_home_weber", "kind": "home", "x": 28, "z": -3, "buildingSide": 1 }
+    { "id": "loc_wholesale", "kind": "business", "x": 55, "z": -219, "yaw": 180, "building": "warehouse" },
+    { "id": "loc_printshop", "kind": "business", "x": -62, "z": -21, "yaw": 180, "building": "shop" },
+    { "id": "loc_online_store", "kind": "business", "x": 165, "z": -219, "yaw": 180, "building": "warehouse" },
+    { "id": "loc_flower_shop", "kind": "business", "x": -45, "z": -3, "yaw": 0, "building": "shop" },
+    { "id": "loc_pharmacy", "kind": "business", "x": 165, "z": -3, "yaw": 0, "building": "shop" },
+    { "id": "loc_bakery", "kind": "business", "x": -66, "z": 109, "yaw": 0, "building": "shop" },
+    { "id": "loc_bookshop", "kind": "business", "x": -119, "z": -61, "yaw": 270, "building": "shop" },
+    { "id": "loc_car_parts", "kind": "business", "x": 165, "z": -119, "yaw": 180, "building": "warehouse" },
+    { "id": "loc_furniture", "kind": "business", "x": -9, "z": -160, "yaw": 270, "building": "warehouse" },
+    { "id": "loc_home_weber", "kind": "home", "x": 28, "z": -3, "yaw": 0, "building": "house" },
+    { "id": "loc_home_mueller", "kind": "home", "x": 55, "z": 209, "yaw": 0, "building": "house" },
+    { "id": "loc_home_schmidt", "kind": "home", "x": -157.41, "z": 196.17, "yaw": 344.48, "building": "house" },
+    { "id": "loc_home_lehmann", "kind": "home", "x": 229, "z": 44, "yaw": 90, "building": "house" },
+    { "id": "loc_home_yilmaz", "kind": "home", "x": -165, "z": -119, "yaw": 180, "building": "house" },
+    { "id": "loc_home_fischer", "kind": "home", "x": -229, "z": 44, "yaw": 270, "building": "house" },
+    { "id": "loc_home_novak", "kind": "home", "x": 119, "z": 150, "yaw": 90, "building": "house" },
+    { "id": "loc_home_kaya", "kind": "home", "x": 286, "z": -21, "yaw": 180, "building": "house" },
+    { "id": "loc_home_rossi", "kind": "home", "x": -229, "z": -61, "yaw": 270, "building": "house" }
   ]
 }

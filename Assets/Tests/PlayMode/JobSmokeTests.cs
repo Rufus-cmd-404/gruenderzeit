@@ -43,7 +43,7 @@ namespace Gruenderzeit.Tests
                 var p = Point(l.Id);
                 Assert.AreEqual(l.X, p.transform.position.x, 0.01, l.Id);
                 // Platz zum Stehen auf der Straßenseite
-                Vector3 stand = p.transform.position + new Vector3(0f, 0f, -l.BuildingSide * 1.5f);
+                Vector3 stand = p.transform.position - p.transform.forward * 1.5f;
                 Assert.IsFalse(Physics.CheckCapsule(stand + Vector3.up * 0.5f, stand + Vector3.up * 1.5f, 0.35f), "verbaut: " + l.Id);
             }
             yield break;
@@ -138,7 +138,7 @@ namespace Gruenderzeit.Tests
             var root = phone.GetComponent<UIDocument>().rootVisualElement;
             Game.SetPhoneOpen(true);
             yield return null;
-            Assert.AreEqual(4, root.Query(className: "phone-tile").ToList().Count);
+            Assert.AreEqual(5, root.Query(className: "phone-tile").ToList().Count);
             foreach (PhoneController.App app in System.Enum.GetValues(typeof(PhoneController.App)))
             {
                 phone.OpenApp(app);

@@ -235,7 +235,7 @@ Einige Systeme aus dem Konzept sind im Meilenstein-Abschnitt nicht genannt. Vors
 | Prozentwerte | intern `double` 0–1, Bedürfnisse 0–100 |
 | Daten-IDs | `snake_case`-Strings (`job_umzug_klein`), nie Listen-Index |
 | JSON | Newtonsoft, camelCase, Enums als String, jede Datei mit `schemaVersion` |
-| Straßennetz | Knoten (Position, ID) + Kanten (Spuren, Tempo-Richtwert) in `Assets/Data/roads.json`, erzeugt per Editor-Werkzeug aus platzierten Straßenstücken; Adressen hängen an Kanten |
+| Straßennetz | Knoten (Position, ID) + Kanten (Spuren, Tempo-Richtwert) in `Assets/Data/roads.json`, von Hand gepflegt; `ProjectSetup.Map.cs` baut daraus Straßen, Laternen und Häuser. Adressen liegen 9 m neben der Straßenmitte |
 | Tastenbelegung | WASD, Maus, Shift rennen, Leertaste springen, E benutzen/aufheben, linke Maus Gegenstand verwenden, G ablegen, F ein-/aussteigen, Tab Handy, M Karte, B Bau-Modus, R Radio, F5 speichern, F9 laden, Esc Menü |
 | Namen | Code Englisch, Spieltexte Deutsch in `Assets/Data/texts/de.json` (keine Texte im Code) |
 
@@ -252,6 +252,9 @@ M0 ist abgenommen und in `main`. M1 läuft auf dem Branch `m1-das-hq`. Testkette
 - Auswahlmenüs (`WorldMenu`) an Kiosk, Tankstelle, Werkstatt und Verkaufsschild. Neue Orte nutzen dasselbe Menü statt reiner Texthinweise
 - Halle kaufen (1.200 USD), putzen und renovieren (Material ca. 600 USD), danach Feldbett zum Schlafen; Werte in `properties.json`
 
+- Karte, erste Stufe: Stadtviertel mit Gewerbegebiet und zwei Landstraßen, 18 Adressen. Bebauung je Straße über `zone` in `roads.json`
+- Wege über das Straßennetz (`RoadNetwork`), große Karte (M oder Handy), Minimap mit Route (`Navigator`, `MapView`)
+
 **UI-Stil (Vorgabe vom 19.12.2026):** Symbol oder Zahl vor Text, keine Sätze im HUD. Farben, Abstände und Klassen stehen oben in `Assets/UI/Hud.uss`, Bausteine in `Ui.cs`, Symbole in `Icon.cs` (in Texten als `:food:`, Tasten als `[E]`). Erfolge, die man ohnehin sieht, bekommen nur ein Geräusch (`GameManager.Quiet`). Bedienhinweise verschwinden nach fünf Malen (`Hints`).
 
 **Licht:** `DayCycle` steuert Sonne, Himmel, Laternen und Scheinwerfer nach der Spieluhr. Neue Nachtlampen dort anmelden (`ProjectSetup.BuildDayCycle`).
@@ -262,7 +265,7 @@ M0 ist abgenommen und in `main`. M1 läuft auf dem Branch `m1-das-hq`. Testkette
 
 **M1 offen, in dieser Reihenfolge:**
 1. Assets und Sounds einbinden (vorgezogen, Entscheidung vom 19.12.2026): Stilprobe einer Straßenecke nach `Referenzgrafik.gif` (Rasen, Pflaster, Häuser, Bäume, Licht, Geldbörse als Geldanzeige), Grundgeräusche
-2. Straßennetz, größere Karte, große Karte und Minimap mit Route (ersetzt die Luftlinie in `DistanceKm`)
+2. ~~Straßennetz, größere Karte, große Karte und Minimap mit Route~~ (fertig, wartet auf Spieltest)
 3. NPC-Gespräche (~30 Stränge), mit Mixamo-Figuren (vorgezogen aus M3)
 4. Tutorial-Aufgabenliste, Radio
 5. Balance: Halle nach etwa 1,5 h erreichbar

@@ -144,12 +144,13 @@ namespace Gruenderzeit.Simulation
         public ItemCatalog Items { get; private set; }
         public VehicleCatalog Vehicles { get; private set; }
         public LocationCatalog Locations { get; private set; }
+        public RoadNetwork Roads { get; private set; }
         public JobCatalog Jobs { get; private set; }
         public PropertyCatalog Properties { get; private set; }
         public TextTable Texts { get; private set; }
 
         /// <summary>Dateinamen (ohne Endung) in Assets/Data, müssen projektweit eindeutig sein.</summary>
-        public static readonly string[] FileNames = { "difficulty", "balance", "items", "vehicles", "locations", "jobs", "properties", "de" };
+        public static readonly string[] FileNames = { "difficulty", "balance", "items", "vehicles", "locations", "roads", "jobs", "properties", "de" };
 
         /// <summary>Lädt alle Daten. readFile bekommt einen Namen aus FileNames und liefert den JSON-Text.</summary>
         public static GameData Load(Func<string, string> readFile)
@@ -166,6 +167,7 @@ namespace Gruenderzeit.Simulation
                 Items = Read<ItemCatalog>("items"),
                 Vehicles = Read<VehicleCatalog>("vehicles"),
                 Locations = Read<LocationCatalog>("locations"),
+                Roads = new RoadNetwork(Read<RoadCatalog>("roads")),
                 Jobs = Read<JobCatalog>("jobs"),
                 Properties = Read<PropertyCatalog>("properties"),
                 Texts = Read<TextTable>("de"),
