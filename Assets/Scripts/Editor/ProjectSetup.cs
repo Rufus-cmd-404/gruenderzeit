@@ -38,8 +38,8 @@ namespace Gruenderzeit.EditorTools
             BuildKiosk(new Vector3(12f, 0f, 10f));
             BuildVan(new Vector3(0f, 0f, -7f));
             for (int i = 0; i < 3; i++) BuildBox(new Vector3(3f + i * 0.7f, 0.3f, -4f));
-            BuildGasStation(new Vector3(30f, 0f, -20f));
-            BuildWorkshop(new Vector3(-30f, 0f, -20f));
+            BuildGasStation(new Vector3(30f, 0f, -22f));
+            BuildWorkshop(new Vector3(-30f, 0f, -23f));
             for (int i = 0; i < 5; i++) // Betonblöcke zum Testen von Unfällen
                 Box("ConcreteBlock", null, new Vector3(-40f + i * 2.2f, 0.6f, -30f), new Vector3(2f, 1.2f, 1f), Mat("Concrete", new Color(0.6f, 0.6f, 0.58f)));
 
@@ -52,6 +52,7 @@ namespace Gruenderzeit.EditorTools
             BuildHall();
             FillCity(GameObject.Find("Street").transform);
             BuildForest(GameObject.Find("Street").transform);
+            BuildCorner();
             BuildWorldMap();
 
             var interactor = BuildPlayer(new Vector3(0f, 0f, 2f));
@@ -126,7 +127,7 @@ namespace Gruenderzeit.EditorTools
             Box("WallFrontL", root, new Vector3(-(door + side) / 2, h / 2, -d / 2), new Vector3(side, h, t), wall);
             Box("WallFrontR", root, new Vector3((door + side) / 2, h / 2, -d / 2), new Vector3(side, h, t), wall);
             Box("WallFrontTop", root, new Vector3(0f, h - 0.4f, -d / 2), new Vector3(door, 0.8f, t), wall);
-            Box("Roof", root, new Vector3(0f, h + 0.1f, 0f), new Vector3(w + 0.6f, 0.2f, d + 0.6f), roof);
+            Box("Roof", root, new Vector3(0f, h + 0.1f, 0f), new Vector3(w, 0.2f, d), roof);
 
             var bed = Box("Bed", root, new Vector3(-2.6f, 0.35f, 1.6f), new Vector3(1.2f, 0.5f, 2.1f), Mat("Blanket", new Color(0.3f, 0.4f, 0.65f)));
             bed.AddComponent<Bed>();
@@ -617,7 +618,7 @@ namespace Gruenderzeit.EditorTools
         {
             var root = new GameObject("GasStation").transform;
             root.position = origin;
-            Box("Pad", root, new Vector3(0f, 0.02f, 0f), new Vector3(14f, 0.04f, 10f), Mat("Pavement", default));
+            Box("Pad", root, new Vector3(0f, 0.02f, -0.5f), new Vector3(14f, 0.04f, 9f), Mat("Pavement", default));
             Box("Canopy", root, new Vector3(0f, 4.2f, 0f), new Vector3(10f, 0.3f, 7f), Mat("Canopy", new Color(0.9f, 0.9f, 0.85f)));
             foreach (var x in new[] { -4.5f, 4.5f })
                 Box("Pillar", root, new Vector3(x, 2.1f, 0f), new Vector3(0.3f, 4.2f, 0.3f), Mat("Canopy", default));
@@ -631,6 +632,7 @@ namespace Gruenderzeit.EditorTools
             root.position = origin;
             var wall = Mat("WorkshopWall", new Color(0.55f, 0.58f, 0.62f));
             Box("Floor", root, new Vector3(0f, 0.02f, 0f), new Vector3(10f, 0.04f, 8f), Mat("Concrete", default));
+            Box("Driveway", root, new Vector3(0f, 0.01f, 4.6f), new Vector3(10f, 0.03f, 1.2f), Mat("Concrete", default));
             Box("Back", root, new Vector3(0f, 2.5f, -4f), new Vector3(10f, 5f, 0.3f), wall);
             Box("Left", root, new Vector3(-5f, 2.5f, 0f), new Vector3(0.3f, 5f, 8f), wall);
             Box("Right", root, new Vector3(5f, 2.5f, 0f), new Vector3(0.3f, 5f, 8f), wall);

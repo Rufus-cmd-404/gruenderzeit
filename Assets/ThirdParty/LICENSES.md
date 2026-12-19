@@ -13,6 +13,7 @@ Die Pakete selbst liegen nicht im Repo (siehe `.gitignore`). Installation: Unity
 | Transport Sounds (`TransportSounds/`, nicht im Repo) | Unity Asset Store, importiert per `Tools/import_packages.py` | Standard Unity Asset Store EULA (Nutzung im Spiel erlaubt, Weitergabe der Rohdateien nicht) | 19.12.2026 | Motor; `EngineLoop.wav` daraus per `Tools/make_sounds.py` |
 | Trees (`Trees/`, nicht im Repo) | Unity Asset Store, importiert per `Tools/import_packages.py` | Standard Unity Asset Store EULA (Nutzung im Spiel erlaubt, Weitergabe der Rohdateien nicht) | 19.12.2026 | Bäume |
 | ambientCG: Grass004, Asphalt012, PavingStones070, Bricks059, Bricks066, Concrete034, Concrete042A, PaintedPlaster017 (`Assets/Textures/City/`, liegt im Repo) | https://ambientcg.com | CC0 1.0 | 19.12.2026 | Boden, Straße, Fassaden |
+| Poly Haven: modular_street_seating, metal_trash_can, trashbag, utility_box_02, water_manhole_cover, street_lamp_01, covered_car, planter_box_01, planter_box_03, outdoor_table_chair_set_01, rollershutter_window_01, shrub_02, fern_02, flower_gazania (`Assets/Models/PolyHaven/`, liegt im Repo, geladen per `Tools/get_polyhaven.ps1`) | https://polyhaven.com | CC0 1.0 | 19.12.2026 | Straßenmöbel, Pflanzen |
 | Kenney: Impact Sounds, Interface Sounds, RPG Audio (Auswahl in `Assets/Audio/`, liegt im Repo) | https://kenney.nl | CC0 1.0 | 19.12.2026 | Schritte, Aufheben, Münzen, Türen, Handy |
 
 ## Abspann (Pflicht-Namensnennungen)

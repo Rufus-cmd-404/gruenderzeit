@@ -296,13 +296,40 @@ namespace Gruenderzeit.EditorTools
 
         static Mesh gable;
 
+        /// <summary>Satteldach mit Giebeln auf Wandhöhe h, First entlang x.</summary>
+        static void GableRoof(Transform root, float w, float h, float d, float centerZ, float rise, Material wall, Material tiles)
+        {
+            float angle = Mathf.Atan2(rise, d / 2f) * Mathf.Rad2Deg;
+            if (gable == null)
+            {
+                Vector3 a = new Vector3(-0.5f, 0f, -0.5f), b = new Vector3(-0.5f, 1f, 0f), c = new Vector3(-0.5f, 0f, 0.5f), r = Vector3.right;
+                gable = new Mesh { name = "Gable", vertices = new[] { a, c, b, a + r, b + r, c + r }, triangles = new[] { 0, 1, 2, 3, 4, 5 } };
+                gable.RecalculateNormals();
+                gable.RecalculateBounds();
+            }
+            var ends = new GameObject("Gable");
+            ends.transform.SetParent(root, false);
+            ends.transform.localPosition = new Vector3(0f, h, centerZ);
+            ends.transform.localScale = new Vector3(w, rise, d);
+            ends.AddComponent<MeshFilter>().sharedMesh = gable;
+            ends.AddComponent<MeshRenderer>().sharedMaterial = wall;
+            float slope = Mathf.Sqrt(rise * rise + d * d / 4f) + 0.5f;
+            foreach (float s in new[] { -1f, 1f })
+            {
+                var tilt = Quaternion.Euler(s * angle, 0f, 0f);
+                var slab = Box("Roof", root, new Vector3(0f, h + rise, centerZ) + tilt * new Vector3(0f, 0.09f, s * slope / 2f), new Vector3(w + 0.8f, 0.18f, slope), tiles);
+                slab.transform.localRotation = tilt;
+                Decor(slab);
+            }
+        }
+
         /// <summary>Dorfhaus mit Satteldach, als Scheune größer und aus Holz. front = Mitte der Vorderseite.</summary>
         static void Cottage(Transform parent, Vector3 front, float yaw, float w, float d, int number, bool barn = false)
         {
             var root = new GameObject(barn ? "Barn" : "Cottage").transform;
             root.SetParent(parent, false);
             root.SetPositionAndRotation(front, Quaternion.Euler(0f, yaw, 0f));
-            float h = barn ? 4.6f : 3f + number % 2 * 0.5f, rise = d * (barn ? 0.4f : 0.5f), angle = Mathf.Atan2(rise, d / 2f) * Mathf.Rad2Deg;
+            float h = barn ? 4.6f : 3f + number % 2 * 0.5f, rise = d * (barn ? 0.4f : 0.5f);
             Color[] plaster = { new Color(1f, 0.95f, 0.84f), new Color(0.92f, 0.8f, 0.62f), new Color(0.86f, 0.9f, 0.9f), new Color(0.95f, 0.84f, 0.78f) };
             var wall = barn ? TexturedMat("BarnWall", "Plaster", 3f, new Color(0.4f, 0.25f, 0.18f))
                 : number % 5 == 4 ? TexturedMat("WallBrickRed", "Brick", 1.6f, new Color(0.9f, 0.82f, 0.8f))
@@ -313,27 +340,7 @@ namespace Gruenderzeit.EditorTools
             Box("Walls", root, new Vector3(0f, h / 2f, d / 2f), new Vector3(w, h, d), wall);
             Decor(Box("Plinth", root, new Vector3(0f, 0.2f, d / 2f), new Vector3(w + 0.1f, 0.4f, d + 0.1f), TexturedMat("Stone", "Concrete", 3f, new Color(0.78f, 0.75f, 0.7f))));
 
-            if (gable == null)
-            {
-                Vector3 a = new Vector3(-0.5f, 0f, -0.5f), b = new Vector3(-0.5f, 1f, 0f), c = new Vector3(-0.5f, 0f, 0.5f), r = Vector3.right;
-                gable = new Mesh { name = "Gable", vertices = new[] { a, c, b, a + r, b + r, c + r }, triangles = new[] { 0, 1, 2, 3, 4, 5 } };
-                gable.RecalculateNormals();
-                gable.RecalculateBounds();
-            }
-            var ends = new GameObject("Gable");
-            ends.transform.SetParent(root, false);
-            ends.transform.localPosition = new Vector3(0f, h, d / 2f);
-            ends.transform.localScale = new Vector3(w, rise, d);
-            ends.AddComponent<MeshFilter>().sharedMesh = gable;
-            ends.AddComponent<MeshRenderer>().sharedMaterial = wall;
-            float slope = Mathf.Sqrt(rise * rise + d * d / 4f) + 0.5f;
-            foreach (float s in new[] { -1f, 1f })
-            {
-                var tilt = Quaternion.Euler(s * angle, 0f, 0f);
-                var slab = Box("Roof", root, new Vector3(0f, h + rise, d / 2f) + tilt * new Vector3(0f, 0.09f, s * slope / 2f), new Vector3(w + 0.8f, 0.18f, slope), tiles);
-                slab.transform.localRotation = tilt;
-                Decor(slab);
-            }
+            GableRoof(root, w, h, d, d / 2f, rise, wall, tiles);
 
             void Window(Vector3 at, float width, float height, bool side)
             {
@@ -482,7 +489,7 @@ namespace Gruenderzeit.EditorTools
                 return new WorldMap.Place { icon = icon, textKey = key, position = new Vector2(p.x, p.z) };
             }
             var hall = AreaOf(-7f, 7f, -42f, -24f);
-            footprints.AddRange(new[] { hall, AreaOf(-19f, -11f, 9f, 15f), AreaOf(10f, 14f, 8.5f, 11.5f), AreaOf(25f, 35f, -23.5f, -16.5f), AreaOf(-35f, -25f, -24f, -16f) });
+            footprints.AddRange(new[] { hall, AreaOf(-19f, -11f, 9f, 15f), AreaOf(10f, 14f, 8.5f, 11.5f), AreaOf(25f, 35f, -25.5f, -18.5f), AreaOf(-35f, -25f, -27f, -19f) });
             new GameObject("WorldMap").AddComponent<WorldMap>().EditorSetup(footprints.ToArray(), Forests.Concat(new[] { HomePark, CityPark }).ToArray(), Fields.Select(f => f.area).ToArray(), new[]
             {
                 At("moon", "place.home", "MotherHouse"), At("food", "shop.kiosk", "Kiosk"), At("fuel", "shop.fuel", "GasStation"),

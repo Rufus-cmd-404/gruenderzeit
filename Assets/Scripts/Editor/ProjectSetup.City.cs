@@ -166,6 +166,7 @@ namespace Gruenderzeit.EditorTools
             else if (building == LocationBuilding.Cottage) Cottage(root, front, yaw, 11f, 9f, number);
             else if (building == LocationBuilding.Barn) Cottage(root, front, yaw, 17f, 12f, 0, true);
             else PlaceHouse(building == LocationBuilding.Shop ? 12 : number % 2 == 0 ? 8 : 6, root, front, yaw, Walls[number % Walls.Length]);
+            if (building == LocationBuilding.Shop) ShopFront(root, 1.2f, 14.5f, number);
             Box("Forecourt", root, new Vector3(0f, 0.01f, -0.9f), new Vector3(15.6f, 0.02f, 4.2f), Mat("Pavement", default));
         }
 
@@ -192,7 +193,7 @@ namespace Gruenderzeit.EditorTools
                 Post("Trunk", root, pos + Vector3.up * 1.2f, 0.25f, 2.6f);
             }
 
-            // Garten der Mutter und Bänke am Weg
+            // Garten der Mutter
             var wood = Mat("Wood", default);
             for (float x = -21f; x <= -9f; x += 0.3f)
             {
@@ -208,18 +209,6 @@ namespace Gruenderzeit.EditorTools
                 fence.transform.localPosition = new Vector3(x, 0.5f, 4.62f);
                 fence.size = new Vector3(4.9f, 1f, 0.1f);
             }
-            var metal = PlainMat("BenchMetal", new Color(0.1f, 0.11f, 0.11f), 0.4f);
-            foreach (float x in new[] { -5f, 5.5f })
-            {
-                for (int k = 0; k < 4; k++) Box("BenchSeat", root, new Vector3(x, 0.45f, 3.5f + k * 0.12f), new Vector3(1.7f, 0.04f, 0.1f), wood);
-                for (int k = 0; k < 3; k++) Box("BenchBack", root, new Vector3(x, 0.62f + k * 0.13f, 3.94f + k * 0.03f), new Vector3(1.7f, 0.1f, 0.04f), wood);
-                foreach (float dx in new[] { -0.7f, 0.7f })
-                {
-                    Box("BenchLeg", root, new Vector3(x + dx, 0.215f, 3.68f), new Vector3(0.06f, 0.43f, 0.45f), metal);
-                    Box("BenchArm", root, new Vector3(x + dx, 0.68f, 4f), new Vector3(0.05f, 0.5f, 0.04f), metal);
-                }
-            }
-
             // Gewerbe-Requisiten rund um die Halle
             Prop("Container_01_Red", new Vector3(11.5f, 0f, -35f), 0f, 0.5f);
             Prop("Container_01_Gray", new Vector3(-11.5f, 0f, -37f), 4f, 0.5f);
@@ -329,6 +318,9 @@ namespace Gruenderzeit.EditorTools
                 light.shadows = LightShadows.None;
                 lamps.Add(light);
             }
+            var corner = GameObject.Find("Corner").transform;
+            lamps.AddRange(corner.GetComponentsInChildren<Light>());
+            bulbs.AddRange(corner.GetComponentsInChildren<Renderer>().Where(r => r.name == "ParkBulb"));
             if (lamps.Count == 0 || bulbs.Count == 0) throw new System.InvalidOperationException("Laternen ohne Licht oder Leuchtmittel");
             foreach (var l in lamps) l.color = new Color(1f, 0.84f, 0.62f);
             lamps.Add(GameObject.Find("MotherHouse").GetComponentInChildren<Light>());

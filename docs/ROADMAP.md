@@ -254,6 +254,7 @@ M0 ist abgenommen und in `main`. M1 läuft auf dem Branch `m1-das-hq`. Testkette
 
 - Karte, erste Stufe: Stadt (rund 65 % der Fläche) mit Stadtpark, dazu Dorf mit Feldern und Hof, Wald und Industriegebiet, 32 Adressen. Bebauung je Straße über `zone` in `roads.json`
 - Wege über das Straßennetz (`RoadNetwork`), große Karte (M oder Handy), Minimap mit Route (`Navigator`, `MapView`)
+- Gestaltete Ecke am Start als Vorlage (`ProjectSetup.Corner.cs`): Park mit Beeten, Hecken, Laternen, Haus der Mutter, Kiosk, Tankstelle, Werkstatt. `ShopFront` gilt für alle Läden der Stadt
 
 **UI-Stil (Vorgabe vom 19.12.2026):** Symbol oder Zahl vor Text, keine Sätze im HUD. Farben, Abstände und Klassen stehen oben in `Assets/UI/Hud.uss`, Bausteine in `Ui.cs`, Symbole in `Icon.cs` (in Texten als `:food:`, Tasten als `[E]`). Erfolge, die man ohnehin sieht, bekommen nur ein Geräusch (`GameManager.Quiet`). Bedienhinweise verschwinden nach fünf Malen (`Hints`).
 
