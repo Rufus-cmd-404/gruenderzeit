@@ -8,12 +8,16 @@ namespace Gruenderzeit.EditorTools
     /// <summary>
     /// Löst beim Import das Lenkrad aus dem Karosserie-Mesh des Transporters. Ergebnis: eigenes Objekt "SteeringWheel",
     /// Drehpunkt in der Mitte, lokale Z-Achse entlang der Lenksäule zum Fahrer. Positive Z-Drehung = nach rechts.
+    /// Lenkrad und Lenksäule rutschen etwas tiefer, damit der Kranz den Tacho nicht verdeckt.
+    /// Der fehlende Beifahrersitz ("PassengerSeat") ist eine Kopie des Fahrersitzes.
     /// </summary>
     public sealed class TransporterPostprocessor : AssetPostprocessor
     {
         const string ModelPath = "Assets/Models/Vehicles/Transporter.fbx";
 
-        public override uint GetVersion() => 1;
+        const float LowerWheel = 0.06f, WheelScale = 0.93f;
+
+        public override uint GetVersion() => 2;
 
         void OnPostprocessModel(GameObject root)
         {
@@ -57,12 +61,52 @@ namespace Gruenderzeit.EditorTools
 
             var wheel = new GameObject("SteeringWheel");
             wheel.transform.SetParent(filter.transform, false);
-            wheel.transform.localPosition = center;
+            Vector3 lower = filter.transform.InverseTransformVector(Vector3.down * LowerWheel);
+            wheel.transform.localPosition = center + lower;
             wheel.transform.localRotation = rotation;
+            wheel.transform.localScale = Vector3.one * WheelScale;
             wheel.AddComponent<MeshFilter>().sharedMesh = mesh;
             wheel.AddComponent<MeshRenderer>().sharedMaterials = subs.Select(s => materials[s]).ToArray();
             context.AddObjectToAsset("SteeringWheelMesh", mesh);
+            LowerColumn(body, materials, lower);
+            AddPassengerSeat(filter, body, materials);
             Debug.Log($"[Gruenderzeit] Lenkrad: {used.Length} Punkte, Größe {mesh.bounds.size:F3}, Mitte {wheel.transform.position:F3}, Achse {wheel.transform.forward:F3}");
+        }
+
+        static int[] SubMeshes(Mesh mesh, Material[] materials, string prefix) => Enumerable.Range(0, mesh.subMeshCount)
+            .Where(i => i < materials.Length && materials[i] != null && materials[i].name.StartsWith(prefix)).ToArray();
+
+        static void LowerColumn(Mesh body, Material[] materials, Vector3 offset)
+        {
+            var vertices = body.vertices;
+            foreach (int v in SubMeshes(body, materials, "Fahrerarmatur").SelectMany(s => body.GetTriangles(s)).Distinct()) vertices[v] += offset;
+            body.vertices = vertices;
+        }
+
+        void AddPassengerSeat(MeshFilter filter, Mesh body, Material[] materials)
+        {
+            var subs = SubMeshes(body, materials, "Sitz_");
+            var used = subs.SelectMany(s => body.GetTriangles(s)).Distinct().ToArray();
+            if (used.Length == 0) { Debug.LogError("[Gruenderzeit] Transporter: kein Sitz-Material"); return; }
+            var vertices = body.vertices;
+            var normals = body.normals;
+            var map = new Dictionary<int, int>();
+            for (int i = 0; i < used.Length; i++) map[used[i]] = i;
+            var mesh = new Mesh { name = "PassengerSeat" };
+            mesh.vertices = used.Select(v => vertices[v]).ToArray();
+            mesh.normals = used.Select(v => normals[v]).ToArray();
+            mesh.subMeshCount = subs.Length;
+            for (int i = 0; i < subs.Length; i++) mesh.SetTriangles(body.GetTriangles(subs[i]).Select(v => map[v]).ToArray(), i);
+            mesh.RecalculateBounds();
+
+            var seat = new GameObject("PassengerSeat");
+            seat.transform.SetParent(filter.transform, false);
+            // Von der linken auf die rechte Seite, gespiegelt an der Fahrzeugmitte
+            float side = filter.transform.TransformVector(mesh.bounds.center).x;
+            seat.transform.localPosition = filter.transform.InverseTransformVector(Vector3.right * (-2f * side));
+            seat.AddComponent<MeshFilter>().sharedMesh = mesh;
+            seat.AddComponent<MeshRenderer>().sharedMaterials = subs.Select(s => materials[s]).ToArray();
+            context.AddObjectToAsset("PassengerSeatMesh", mesh);
         }
 
         /// <summary>Richtung der geringsten Ausdehnung: Potenziteration auf (Spur * E - Kovarianz).</summary>

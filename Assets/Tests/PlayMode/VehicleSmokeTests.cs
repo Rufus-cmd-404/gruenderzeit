@@ -42,6 +42,7 @@ namespace Gruenderzeit.Tests
             Assert.IsTrue(player.InVehicle);
             Assert.AreEqual(van, VehicleController.Driven);
 
+            yield return WaitForEngine();
             van.SetTestInput(1f, 0f);
             yield return new WaitForSeconds(4f);
             Assert.Greater(van.SpeedKmh, 25f, "beschleunigt zu schwach");
@@ -73,27 +74,43 @@ namespace Gruenderzeit.Tests
             Assert.IsFalse(player.InVehicle, "Einsteigen nur mit F");
         }
 
+        IEnumerator WaitForEngine()
+        {
+            for (float t = 0f; !van.EngineRunning && t < 3f; t += Time.deltaTime) yield return null;
+            Assert.IsTrue(van.EngineRunning, "Motor springt nicht an");
+        }
+
         [UnityTest]
-        public IEnumerator Sounds_StarterEnds_WhenEngineRuns([Values(false, true)] bool driveOffAtOnce)
+        public IEnumerator Starting_BlocksDriving_AndSoundsDoNotOverlap()
         {
             var audio = van.GetComponent<VehicleAudio>();
             van.Enter(player);
-            yield return null;
-            yield return null;
-            Debug.Log("[Tontest] Tür hörbar: " + audio.EffectPlaying);
-            Assert.IsFalse(audio.EngineRunning, "Motor läuft schon beim Türgeräusch");
-            if (driveOffAtOnce) van.SetTestInput(1f, 0f);
-            float t = 0f;
-            while (!audio.EngineRunning && t < 4f) { t += Time.deltaTime; yield return null; }
-            Debug.Log($"[Tontest] sofort los {driveOffAtOnce}: Motor läuft nach {t:F2} s bei {van.SpeedKmh:F0} km/h");
-            Assert.Less(t, driveOffAtOnce ? 1f : 2.5f, "Motor springt zu spät an");
+            van.SetTestInput(1f, 0f); // Vollgas ab dem Einsteigen
+            float t = 0f, fastest = 0f;
+            while (!van.EngineRunning && t < 3f) { t += Time.deltaTime; fastest = Mathf.Max(fastest, Mathf.Abs(van.SpeedKmh)); yield return null; }
+            Debug.Log($"[Tontest] Motor läuft nach {t:F2} s, bis dahin höchstens {fastest:F2} km/h");
+            Assert.That(t, Is.InRange(0.8f, 1.5f));
+            Assert.Less(fastest, 1f, "fährt schon vor dem Motorstart");
             yield return new WaitForSeconds(0.35f);
             Assert.IsFalse(audio.EffectPlaying, "Tür oder Anlasser läuft neben dem Motor weiter");
+            yield return new WaitForSeconds(1.5f);
+            Assert.Greater(van.SpeedKmh, 8f, "fährt nach dem Motorstart nicht los");
+            Assert.Greater(audio.Rpm, 900f);
+            Assert.Greater(van.GetComponentInChildren<VehicleCockpit>().SpeedAngle, -VehicleCockpit.Sweep + 8f, "Tachonadel steht");
             van.SetTestInput(0f, 0f);
             van.Exit();
             yield return null;
             yield return null;
-            Assert.IsFalse(audio.EngineRunning);
+            Assert.IsFalse(van.EngineRunning);
+        }
+
+        [UnityTest]
+        public IEnumerator EmptyTank_EngineDoesNotStart()
+        {
+            Game.Sim.Vehicle("van_1").FuelLiters = 0;
+            van.Enter(player);
+            yield return new WaitForSeconds(1.5f);
+            Assert.IsFalse(van.EngineRunning);
         }
 
         [UnityTest]
@@ -101,6 +118,7 @@ namespace Gruenderzeit.Tests
         {
             float yaw = van.transform.eulerAngles.y;
             van.Enter(player);
+            yield return WaitForEngine();
             van.SetTestInput(0.6f, 1f);
             yield return new WaitForSeconds(3f);
             Assert.Greater(Mathf.DeltaAngle(yaw, van.transform.eulerAngles.y), 20f, "lenkt nicht nach rechts");

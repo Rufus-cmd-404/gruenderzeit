@@ -237,7 +237,7 @@ namespace Gruenderzeit.EditorTools
             exitRight.localPosition = new Vector3(1.8f, 0f, 0.6f);
 
             var vc = root.gameObject.AddComponent<VehicleController>();
-            root.gameObject.AddComponent<VehicleAudio>();
+            BuildCockpit(root, vc, root.gameObject.AddComponent<VehicleAudio>());
             Set(vc, "vehicleId", "van_1");
             SetArray(vc, "wheels", colliders);
             SetArray(vc, "wheelVisuals", visuals);

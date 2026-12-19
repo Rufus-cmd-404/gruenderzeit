@@ -73,6 +73,13 @@ namespace Gruenderzeit.Gameplay
         }
 
         /// <summary>Kamera wandert auf den Fahrersitz, der Körper wird abgeschaltet.</summary>
+        /// <summary>Blickrichtung im Fahrzeug setzen (Prüfwerkzeug).</summary>
+        public void LookInSeat(float down, float right)
+        {
+            pitch = down;
+            seatYaw = right;
+        }
+
         public void EnterSeat(Transform seat)
         {
             InVehicle = true;

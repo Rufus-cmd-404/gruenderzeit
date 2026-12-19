@@ -18,6 +18,8 @@ namespace Gruenderzeit.Gameplay
         const float SlipAngleDeg = 4f;
         /// <summary>Lenkradumdrehung je Grad Radeinschlag.</summary>
         const float SteeringRatio = 10f;
+        /// <summary>Ablauf nach dem Einsteigen: Tür, dann Anlasser. Erst danach fährt das Fahrzeug.</summary>
+        const float DoorSeconds = 0.5f, StarterSeconds = 0.6f;
 
         [SerializeField] string vehicleId = "van_1";
         [SerializeField] WheelCollider[] wheels = new WheelCollider[4]; // FL, FR, RL, RR
@@ -44,6 +46,9 @@ namespace Gruenderzeit.Gameplay
         public float SpeedKmh { get; private set; }
         public bool Occupied => occupant != null;
         public float SteerAngle { get; private set; }
+        public bool EngineRunning { get; private set; }
+        /// <summary>Der Anlasser dreht gerade.</summary>
+        public bool Cranking => !EngineRunning && ignition >= DoorSeconds;
         /// <summary>Liegt auf der Seite oder auf dem Dach.</summary>
         public bool Tipped => transform.up.y < 0.5f;
 
@@ -54,7 +59,7 @@ namespace Gruenderzeit.Gameplay
         float wheelbase;
         Vector3 startPosition;
         Quaternion startRotation;
-        float steer, distanceAccu, lastCrash;
+        float steer, distanceAccu, lastCrash, ignition;
         bool pendingEnter, outOfFuelShown;
         bool testInput;
         float testThrottle, testSteer;
@@ -255,9 +260,24 @@ namespace Gruenderzeit.Gameplay
                 var player = FindFirstObjectByType<PlayerController>();
                 Enter(player);
             }
+            UpdateIgnition();
             foreach (var l in headlights) l.enabled = Occupied && DayCycle.IsDark;
             var kb = Keyboard.current;
             if (Driven == this && !Game.InputBlocked && kb != null && kb.fKey.wasPressedThisFrame) Exit();
+        }
+
+        void UpdateIgnition()
+        {
+            if (!Occupied || !Game.Sim.HasFuel(vehicleId))
+            {
+                ignition = 0f;
+                EngineRunning = false;
+            }
+            else if (!EngineRunning)
+            {
+                ignition += Time.deltaTime;
+                EngineRunning = ignition >= DoorSeconds + StarterSeconds;
+            }
         }
 
         void FixedUpdate()
@@ -284,6 +304,8 @@ namespace Gruenderzeit.Gameplay
             bool hasFuel = Game.Sim.HasFuel(vehicleId);
             if (!hasFuel && driven && throttle != 0f && !outOfFuelShown) { Game.Show(Game.T("msg.out_of_fuel")); outOfFuelShown = true; }
 
+            bool powered = hasFuel && (EngineRunning || !Occupied); // ohne Fahrer nur über Testeingaben
+
             // Raddrehmoment (inkl. Getriebe), fällt mit dem Tempo ab wie bei hochgeschalteten Gängen
             float speedRatio = Mathf.Clamp01(Mathf.Abs(SpeedKmh) / (float)def.MaxSpeedKmh);
             float torque = (float)(def.MotorTorqueNm * Game.Sim.PerformanceFactor(vehicleId)) * (1f - 0.75f * speedRatio);
@@ -292,12 +314,12 @@ namespace Gruenderzeit.Gameplay
             else if (throttle > 0f)
             {
                 if (SpeedKmh < -1f) brake = (float)def.BrakeTorqueNm;
-                else if (SpeedKmh < def.MaxSpeedKmh && hasFuel) motor = torque * throttle;
+                else if (SpeedKmh < def.MaxSpeedKmh && powered) motor = torque * throttle;
             }
             else if (throttle < 0f)
             {
                 if (SpeedKmh > 1f) brake = (float)def.BrakeTorqueNm;
-                else if (SpeedKmh > -def.MaxReverseKmh && hasFuel) motor = torque * 0.6f * throttle;
+                else if (SpeedKmh > -def.MaxReverseKmh && powered) motor = torque * 0.6f * throttle;
             }
             else brake = (float)def.BrakeTorqueNm * 0.03f; // Rollwiderstand, Motorbremse
 

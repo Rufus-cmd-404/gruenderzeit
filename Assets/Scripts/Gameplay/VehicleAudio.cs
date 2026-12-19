@@ -3,25 +3,25 @@ using UnityEngine;
 namespace Gruenderzeit.Gameplay
 {
     /// <summary>
-    /// Fahrzeuggeräusche nacheinander: Tür, Anlasser, Motor. Wer sofort losfährt, hört gleich den Motor.
+    /// Fahrzeuggeräusche nacheinander: Tür, Anlasser, Motor. Den Ablauf gibt der VehicleController vor.
     /// Die Tonhöhe des Motors folgt dem Tempo innerhalb gedachter Gänge.
     /// </summary>
     [RequireComponent(typeof(VehicleController))]
     public sealed class VehicleAudio : MonoBehaviour
     {
         static readonly float[] GearTopKmh = { 18f, 38f, 62f, 92f, 130f };
-        /// <summary>Ausschnitt der Startaufnahme: ab hier dreht der Anlasser, dann springt der Motor an. Der Rest ist Leerlauf.</summary>
-        const float StarterFrom = 1f, StarterFires = 2f;
-        const float MovingKmh = 2f;
+        /// <summary>Einstieg in die lange Startaufnahme: kurz bevor der Motor bei 2,0 s anspringt.</summary>
+        const float StarterFrom = 1.5f;
         const float EffectFadeSeconds = 0.2f;
 
         VehicleController vehicle;
         /// <summary>Tür und Anlasser teilen sich eine Quelle und können sich so nie überlappen.</summary>
         AudioSource effects, engine;
         float engineVolume;
-        bool occupied, starting;
+        bool occupied, cranking;
 
-        public bool EngineRunning { get; private set; }
+        /// <summary>Drehzahl für die Anzeige, abgeleitet aus der Tonhöhe.</summary>
+        public float Rpm => vehicle.EngineRunning ? Mathf.Lerp(900f, 4000f, Mathf.InverseLerp(0.9f, 1.9f, engine.pitch)) : cranking ? 300f : 0f;
         public bool EffectPlaying => effects != null && effects.isPlaying;
 
         void Start()
@@ -65,32 +65,22 @@ namespace Gruenderzeit.Gameplay
                 occupied = vehicle.Occupied;
                 PlayEffect("car_door");
             }
-            UpdateIgnition(occupied && GameManager.Instance.Sim.HasFuel(vehicle.VehicleId));
+            if (vehicle.Cranking != cranking)
+            {
+                cranking = vehicle.Cranking;
+                if (cranking) PlayEffect("engine_start", StarterFrom);
+                else if (occupied && !vehicle.EngineRunning) effects.Stop(); // Tank beim Starten leer
+            }
+            if (vehicle.EngineRunning)
+            {
+                if (engine.clip != null && !engine.isPlaying) engine.Play();
+                FadeOutEffects();
+            }
             UpdateEngine();
         }
 
-        void UpdateIgnition(bool on)
+        void FadeOutEffects()
         {
-            if (!on)
-            {
-                if (starting && occupied) effects.Stop(); // Tank leer während des Startens
-                EngineRunning = starting = false;
-                return;
-            }
-            if (!EngineRunning)
-            {
-                if (Mathf.Abs(vehicle.SpeedKmh) > MovingKmh) EngineRunning = true;
-                else if (starting) EngineRunning = !effects.isPlaying || effects.time >= StarterFires;
-                else if (!effects.isPlaying)
-                {
-                    starting = true;
-                    PlayEffect("engine_start", StarterFrom);
-                }
-                if (!EngineRunning) return;
-                starting = false;
-                if (engine.clip != null && !engine.isPlaying) engine.Play();
-            }
-            // Läuft der Motor, blenden Tür und Anlasser aus
             if (!effects.isPlaying) return;
             effects.volume = Mathf.MoveTowards(effects.volume, 0f, Time.deltaTime / EffectFadeSeconds);
             if (effects.volume <= 0f) effects.Stop();
@@ -98,8 +88,8 @@ namespace Gruenderzeit.Gameplay
 
         void UpdateEngine()
         {
-            engine.volume = Mathf.MoveTowards(engine.volume, EngineRunning ? engineVolume : 0f, Time.deltaTime * 1.5f);
-            if (!EngineRunning && engine.volume <= 0f && engine.isPlaying) engine.Stop();
+            engine.volume = Mathf.MoveTowards(engine.volume, vehicle.EngineRunning ? engineVolume : 0f, Time.deltaTime * 1.5f);
+            if (!vehicle.EngineRunning && engine.volume <= 0f && engine.isPlaying) engine.Stop();
 
             float speed = Mathf.Abs(vehicle.SpeedKmh), low = 0f, pitch = 1f;
             foreach (float top in GearTopKmh)

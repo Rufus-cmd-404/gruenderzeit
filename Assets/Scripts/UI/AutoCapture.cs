@@ -63,18 +63,27 @@ namespace Gruenderzeit.UI
             game.CloseMenu();
             var van = FindFirstObjectByType<VehicleController>();
             van.Enter(player);
-            yield return new WaitForSeconds(0.5f);
+            yield return new WaitForSeconds(1.6f);
             yield return Shot("cockpit");
             van.SetTestInput(0.4f, 1f);
             yield return new WaitForSeconds(1f);
             yield return Shot("cockpit_right");
+            player.LookInSeat(20f, 0f);
+            yield return null;
+            yield return Shot("cockpit_dash");
             van.SetTestInput(0f, 0f);
+            player.LookInSeat(30f, 32f);
+            yield return null;
+            yield return Shot("cockpit_center");
             foreach (int minute in new[] { 750, 1150, 1290 })
             {
                 game.Sim.State.Clock.MinuteOfDay = minute;
                 yield return new WaitForSeconds(0.3f);
                 yield return Shot("drive_" + minute);
             }
+            player.LookInSeat(22f, 12f);
+            yield return null;
+            yield return Shot("cockpit_night");
             yield return new WaitForSeconds(0.5f);
             van.Exit();
             player.Teleport(new Vector3(6f, 0.1f, -2f), 235f);
