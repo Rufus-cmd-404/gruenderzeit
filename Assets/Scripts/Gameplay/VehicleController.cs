@@ -144,7 +144,7 @@ namespace Gruenderzeit.Gameplay
                 if (unloaded.Success) i.TryHold(JobParcel.Spawn(jobId));
                 Game.Show(unloaded);
             }
-            else Enter(i.Player);
+            // Einsteigen geht nur mit F (Interactor)
         }
 
         public void Enter(PlayerController player)
@@ -153,7 +153,6 @@ namespace Gruenderzeit.Gameplay
             occupant = player;
             Driven = this;
             player.EnterSeat(driverSeat);
-            GameAudio.Play("car_door");
             Game.Sim.SetPlayerVehicle(vehicleId);
         }
 
@@ -165,7 +164,6 @@ namespace Gruenderzeit.Gameplay
             if (Driven == this) Driven = null;
             Game.Sim.SetPlayerVehicle(null);
             player.LeaveSeat();
-            GameAudio.Play("car_door");
             Vector3 exit = exitPoints[0].position;
             foreach (var p in exitPoints)
             {

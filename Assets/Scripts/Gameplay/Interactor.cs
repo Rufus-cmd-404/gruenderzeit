@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 
 namespace Gruenderzeit.Gameplay
 {
-    /// <summary>Hängt an der Kamera: Blickstrahl, E = benutzen, linke Maus = Gegenstand verwenden, G = ablegen.</summary>
+    /// <summary>Hängt an der Kamera: Blickstrahl, E = benutzen, F = einsteigen, linke Maus = Gegenstand verwenden, G = ablegen.</summary>
     public sealed class Interactor : MonoBehaviour
     {
         [SerializeField] float reach = 3f;

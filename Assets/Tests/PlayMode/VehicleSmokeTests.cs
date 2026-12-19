@@ -66,6 +66,37 @@ namespace Gruenderzeit.Tests
         }
 
         [UnityTest]
+        public IEnumerator UseKey_DoesNotEnterVan()
+        {
+            van.Interact(Object.FindFirstObjectByType<Interactor>());
+            yield return null;
+            Assert.IsFalse(player.InVehicle, "Einsteigen nur mit F");
+        }
+
+        [UnityTest]
+        public IEnumerator Sounds_StarterEnds_WhenEngineRuns([Values(false, true)] bool driveOffAtOnce)
+        {
+            var audio = van.GetComponent<VehicleAudio>();
+            van.Enter(player);
+            yield return null;
+            yield return null;
+            Debug.Log("[Tontest] Tür hörbar: " + audio.EffectPlaying);
+            Assert.IsFalse(audio.EngineRunning, "Motor läuft schon beim Türgeräusch");
+            if (driveOffAtOnce) van.SetTestInput(1f, 0f);
+            float t = 0f;
+            while (!audio.EngineRunning && t < 4f) { t += Time.deltaTime; yield return null; }
+            Debug.Log($"[Tontest] sofort los {driveOffAtOnce}: Motor läuft nach {t:F2} s bei {van.SpeedKmh:F0} km/h");
+            Assert.Less(t, driveOffAtOnce ? 1f : 2.5f, "Motor springt zu spät an");
+            yield return new WaitForSeconds(0.35f);
+            Assert.IsFalse(audio.EffectPlaying, "Tür oder Anlasser läuft neben dem Motor weiter");
+            van.SetTestInput(0f, 0f);
+            van.Exit();
+            yield return null;
+            yield return null;
+            Assert.IsFalse(audio.EngineRunning);
+        }
+
+        [UnityTest]
         public IEnumerator Steering_TurnsTheVan()
         {
             float yaw = van.transform.eulerAngles.y;
