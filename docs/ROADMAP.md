@@ -254,7 +254,8 @@ M0 ist abgenommen und in `main`. M1 läuft auf dem Branch `m1-das-hq`. Testkette
 **EXE prüfen:** `Gruenderzeit.exe -autoshot <Ordner> [-autohall] [-shots "name:x,z,yaw;..."]` speichert Screenshots samt UI und beendet sich.
 
 **M1 offen, in dieser Reihenfolge:**
-1. Straßennetz, größere Karte, große Karte und Minimap mit Route (ersetzt die Luftlinie in `DistanceKm`)
-2. NPC-Gespräche (~30 Stränge)
-3. Tutorial-Aufgabenliste, Grundgeräusche, Radio
-4. Balance: Halle nach etwa 1,5 h erreichbar
+1. Assets und Sounds einbinden (vorgezogen, Entscheidung vom 19.12.2026): Stilprobe einer Straßenecke nach `Referenzgrafik.gif` (Rasen, Pflaster, Häuser, Bäume, Licht, Geldbörse als Geldanzeige), Grundgeräusche
+2. Straßennetz, größere Karte, große Karte und Minimap mit Route (ersetzt die Luftlinie in `DistanceKm`)
+3. NPC-Gespräche (~30 Stränge), mit Mixamo-Figuren (vorgezogen aus M3)
+4. Tutorial-Aufgabenliste, Radio
+5. Balance: Halle nach etwa 1,5 h erreichbar
