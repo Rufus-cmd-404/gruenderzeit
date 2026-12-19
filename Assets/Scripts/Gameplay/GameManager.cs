@@ -29,6 +29,8 @@ namespace Gruenderzeit.Gameplay
 
         /// <summary>Kurze Meldungen für das HUD.</summary>
         public event Action<string> Message;
+        /// <summary>Ergebnis jeder angezeigten Aktion, z. B. für Geräusche.</summary>
+        public event Action<ActionResult> ActionDone;
         /// <summary>Neues Spiel oder Spielstand geladen; Welt-Objekte setzen sich zurück.</summary>
         public event Action SimulationReplaced;
         public event Action<bool> PausedChanged;
@@ -67,7 +69,11 @@ namespace Gruenderzeit.Gameplay
 
         public string T(string key, params object[] args) => Data.Texts.Get(key, args);
 
-        public void Show(ActionResult r) => Show(Sim.Text(r));
+        public void Show(ActionResult r)
+        {
+            Show(Sim.Text(r));
+            ActionDone?.Invoke(r);
+        }
 
         public void Show(string text)
         {

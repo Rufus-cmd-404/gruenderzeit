@@ -21,7 +21,7 @@
 .speed { font-size: 26px; }
 .jobs { right: 16px; top: 16px; width: 300px; }
 .jobs .label-small { white-space: normal; }
-.phone { position: absolute; right: 60px; bottom: 30px; width: 400px; height: 760px; background-color: rgb(24, 26, 30); border-radius: 28px; border-width: 6px; border-color: rgb(8, 8, 10); padding: 14px; }
+.phone { position: absolute; right: 60px; bottom: 170px; width: 400px; height: 760px; background-color: rgb(24, 26, 30); border-radius: 28px; border-width: 6px; border-color: rgb(8, 8, 10); padding: 14px; }
 .phone-bar { flex-direction: row; justify-content: space-between; }
 .phone-title { color: white; font-size: 22px; -unity-font-style: bold; margin: 8px 0; }
 .phone-list { flex-grow: 1; }
@@ -30,3 +30,10 @@
 .phone-card .label-small { white-space: normal; }
 .phone-card Button { height: 30px; margin: 6px 0 0 0; background-color: rgb(52, 120, 70); color: white; border-width: 0; border-radius: 6px; }
 .phone-card .phone-cancel { background-color: rgb(120, 52, 46); }
+.wallet { position: absolute; right: 36px; bottom: -14px; width: 330px; height: 132px; rotate: -2deg; }
+.note { position: absolute; left: 14px; right: 18px; top: 0; height: 110px; background-color: rgb(176, 204, 160); border-width: 2px; border-color: rgb(92, 122, 84); border-radius: 3px; padding: 5px; }
+.note-frame { height: 56px; border-width: 2px; border-color: rgb(120, 150, 108); flex-direction: row; justify-content: space-between; align-items: center; padding: 0 10px; }
+.note-currency { color: rgb(58, 84, 54); font-size: 18px; -unity-font-style: bold; }
+.note-value { color: rgb(36, 56, 34); font-size: 30px; -unity-font-style: bold; }
+.leather { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background-color: rgb(122, 36, 32); border-top-left-radius: 8px; border-top-right-radius: 8px; border-top-width: 3px; border-top-color: rgb(158, 58, 50); padding: 7px; }
+.leather-seam { height: 60px; border-width: 1px; border-color: rgba(230, 190, 160, 0.45); border-radius: 5px; }

@@ -3,6 +3,7 @@ using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 namespace Gruenderzeit.EditorTools
 {
@@ -22,6 +23,9 @@ namespace Gruenderzeit.EditorTools
             var cam = go.AddComponent<Camera>();
             cam.fieldOfView = 70f;
             cam.nearClipPlane = 0.05f;
+            var data = cam.GetUniversalAdditionalCameraData();
+            data.renderPostProcessing = true;
+            data.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
             var rt = new RenderTexture(1280, 720, 24);
             cam.targetTexture = rt;
             cam.Render(); // Aufwärmbild: das erste Bild hat noch keine fertige Beleuchtung

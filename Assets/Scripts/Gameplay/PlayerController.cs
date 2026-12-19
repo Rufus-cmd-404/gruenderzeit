@@ -19,7 +19,7 @@ namespace Gruenderzeit.Gameplay
 
         CharacterController controller;
         float pitch, seatYaw;
-        float verticalVelocity;
+        float verticalVelocity, stepDistance;
         Vector3 startPosition;
         Quaternion startRotation;
 
@@ -94,6 +94,15 @@ namespace Gruenderzeit.Gameplay
             controller.enabled = true;
         }
 
+        /// <summary>Schrittgeräusch nach dem Namen des Materials unter den Füßen.</summary>
+        string StepSound()
+        {
+            if (!Physics.Raycast(transform.position + Vector3.up * 0.3f, Vector3.down, out var hit, 1f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
+                || !hit.collider.TryGetComponent<Renderer>(out var r) || r.sharedMaterial == null) return "step_hard";
+            string m = r.sharedMaterial.name;
+            return m.StartsWith("Grass") ? "step_grass" : m.StartsWith("Wood") ? "step_wood" : "step_hard";
+        }
+
         void Update()
         {
             if (Game.InputBlocked) return;
@@ -130,6 +139,12 @@ namespace Gruenderzeit.Gameplay
             }
             verticalVelocity += gravity * Time.deltaTime;
             controller.Move((horizontal + Vector3.up * verticalVelocity) * Time.deltaTime);
+
+            if (!controller.isGrounded || move == Vector2.zero) return;
+            stepDistance += speed * Time.deltaTime;
+            if (stepDistance < (speed > walkSpeed ? 2.4f : 1.7f)) return;
+            stepDistance = 0f;
+            GameAudio.Play(StepSound());
         }
     }
 }

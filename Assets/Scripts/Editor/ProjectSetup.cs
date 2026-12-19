@@ -12,7 +12,7 @@ namespace Gruenderzeit.EditorTools
     /// Baut die M0-Testszene komplett aus Code (Graybox). Aufruf: Menü "Gründerzeit/Testszene neu bauen"
     /// oder Batchmode: -executeMethod Gruenderzeit.EditorTools.ProjectSetup.Run
     /// </summary>
-    public static class ProjectSetup
+    public static partial class ProjectSetup
     {
         const string ScenePath = "Assets/Scenes/TestGround.unity";
         const string MaterialDir = "Assets/Materials/Graybox";
@@ -33,6 +33,7 @@ namespace Gruenderzeit.EditorTools
             if (panel == null) throw new System.InvalidOperationException("PanelSettings fehlt");
 
             BuildEnvironment();
+            BuildStreet();
             BuildMotherHouse(new Vector3(-15f, 0f, 12f));
             BuildKiosk(new Vector3(12f, 0f, 10f));
             BuildVan(new Vector3(0f, 0f, -7f));
@@ -51,6 +52,9 @@ namespace Gruenderzeit.EditorTools
             BuildHall();
 
             var interactor = BuildPlayer(new Vector3(0f, 0f, 2f));
+
+            SetupLook(RenderSettings.sun, interactor.GetComponent<Camera>());
+            BuildAudio();
 
             var hud = new GameObject("HUD");
             hud.AddComponent<UIDocument>().panelSettings = panel;
@@ -81,14 +85,13 @@ namespace Gruenderzeit.EditorTools
             sun.shadows = LightShadows.Soft;
             sun.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
             RenderSettings.sun = sun;
-            RenderSettings.skybox = AssetDatabase.GetBuiltinExtraResource<Material>("Default-Skybox.mat");
 
             var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
             ground.name = "Ground";
-            ground.transform.localScale = new Vector3(20f, 1f, 20f);
+            ground.transform.localScale = new Vector3(40f, 1f, 40f);
             ground.GetComponent<Renderer>().sharedMaterial = Mat("Grass", new Color(0.36f, 0.45f, 0.28f));
 
-            Box("Road", null, new Vector3(0f, 0.01f, -12f), new Vector3(200f, 0.02f, 7f), Mat("Asphalt", new Color(0.22f, 0.22f, 0.23f)));
+            Box("Road", null, new Vector3(0f, 0.01f, -12f), new Vector3(400f, 0.02f, 7f), Mat("Asphalt", new Color(0.22f, 0.22f, 0.23f)));
             Box("Path", null, new Vector3(0f, 0.01f, 2f), new Vector3(34f, 0.02f, 2f), Mat("Pavement", new Color(0.55f, 0.54f, 0.5f)));
         }
 
@@ -228,6 +231,7 @@ namespace Gruenderzeit.EditorTools
             exitRight.localPosition = new Vector3(1.8f, 0f, 0.6f);
 
             var vc = root.gameObject.AddComponent<VehicleController>();
+            root.gameObject.AddComponent<VehicleAudio>();
             Set(vc, "vehicleId", "van_1");
             SetArray(vc, "wheels", colliders);
             SetArray(vc, "wheelVisuals", visuals);
@@ -287,6 +291,7 @@ namespace Gruenderzeit.EditorTools
         static void BuildBox(Vector3 pos)
         {
             var box = Box("Karton", null, pos, new Vector3(0.45f, 0.35f, 0.35f), Mat("Cardboard", new Color(0.66f, 0.5f, 0.32f)));
+            BoxVisual(box, box.transform.localScale, "grey");
             box.AddComponent<Rigidbody>().mass = 3f;
             box.AddComponent<Pickup>();
         }
@@ -337,6 +342,12 @@ namespace Gruenderzeit.EditorTools
         /// <summary>Lädt oder erzeugt ein URP-Lit-Material. color = default lässt ein bestehendes unverändert.</summary>
         static Material Mat(string name, Color color)
         {
+            if (Textured.TryGetValue(name, out var t))
+            {
+                var textured = LoadOrCreate($"{MaterialDir}/{name}.mat", "Gruenderzeit/WorldTriplanar");
+                ApplyTexture(textured, t.tex, t.tile, t.tint);
+                return textured;
+            }
             string path = $"{MaterialDir}/{name}.mat";
             var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (mat == null)
@@ -369,6 +380,7 @@ namespace Gruenderzeit.EditorTools
         static GameObject BuildParcelTemplate()
         {
             var parcel = Box("ParcelTemplate", null, Vector3.zero, new Vector3(0.4f, 0.3f, 0.3f), Mat("Parcel", new Color(0.74f, 0.58f, 0.36f)));
+            BoxVisual(parcel, parcel.transform.localScale, "brown");
             parcel.AddComponent<Rigidbody>().mass = 5f;
             Set(parcel.AddComponent<Pickup>(), "nameKey", "object.parcel");
             parcel.AddComponent<JobParcel>();
@@ -388,12 +400,7 @@ namespace Gruenderzeit.EditorTools
                 root.SetParent(parent, false);
                 root.position = new Vector3((float)l.X, 0f, (float)l.Z);
                 float side = l.BuildingSide;
-                var size = home ? new Vector3(8f, 4f, 6f) : new Vector3(11f, 5.5f, 8f);
-                var wall = home ? Mat("HomeWall", new Color(0.78f, 0.74f, 0.66f)) : Mat("BusinessWall", new Color(0.5f, 0.56f, 0.62f));
-                float center = side * (1.2f + size.z / 2f);
-                Box("Building", root, new Vector3(0f, size.y / 2f, center), size, wall);
-                Box("Roof", root, new Vector3(0f, size.y + 0.15f, center), new Vector3(size.x + 0.5f, 0.3f, size.z + 0.5f), Mat("RoofTiles", default));
-                Box("Door", root, new Vector3(1.6f, 1.05f, side * 1.18f), new Vector3(1f, 2.1f, 0.1f), Mat("Wood", default));
+                AddressBuilding(root, data.Locations.Locations.IndexOf(l), home, side);
 
                 var point = Box("Counter", root, new Vector3(0f, 0.5f, side * 0.6f), new Vector3(1.2f, 1f, 0.6f), Mat("Counter", default));
                 point.name = "JobPoint";
@@ -404,9 +411,12 @@ namespace Gruenderzeit.EditorTools
 
                 var label = new GameObject("Sign").AddComponent<TextMesh>();
                 label.transform.SetParent(holder, false);
-                label.transform.localPosition = new Vector3(0f, 2.8f, side * 1.1f);
+                label.transform.localPosition = new Vector3(0f, 2.75f, side * 0.98f);
+                Decor(Box("SignBoard", holder, new Vector3(0f, 2.75f, side * 1.08f), new Vector3(5.2f, 0.75f, 0.16f),
+                    home ? PlainMat("SignHome", new Color(0.2f, 0.24f, 0.22f), 0.3f) : PlainMat("SignBusiness", new Color(0.1f, 0.18f, 0.32f), 0.3f)));
                 label.transform.localRotation = Quaternion.Euler(0f, side > 0 ? 0f : 180f, 0f);
-                StyleText(label, data.Texts.Get("location." + l.Id), home ? new Color(0.1f, 0.1f, 0.12f) : Color.white);
+                StyleText(label, data.Texts.Get("location." + l.Id), Color.white);
+                label.characterSize = 0.065f;
 
                 var beacon = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                 beacon.name = "Beacon";

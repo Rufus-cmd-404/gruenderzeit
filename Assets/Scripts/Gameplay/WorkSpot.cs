@@ -28,6 +28,7 @@ namespace Gruenderzeit.Gameplay
         Color startColor;
         Vector3 startScale;
         float shown = -1f;
+        static float nextSound;
 
         public string Kind => kind;
         public int Index => index;
@@ -103,6 +104,11 @@ namespace Gruenderzeit.Gameplay
             if (!check.Success && check.MessageKey != "msg.spot_done") Game.Show(check);
         }
 
-        public void Work(Interactor i, float seconds) => Game.Sim.Work(propertyId, kind, index, ToolOf(i), seconds);
+        public void Work(Interactor i, float seconds)
+        {
+            if (!Game.Sim.Work(propertyId, kind, index, ToolOf(i), seconds).Success || Time.unscaledTime < nextSound) return;
+            nextSound = Time.unscaledTime + 0.4f;
+            GameAudio.Play("work");
+        }
     }
 }

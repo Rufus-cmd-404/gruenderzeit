@@ -32,7 +32,6 @@ namespace Gruenderzeit.UI
             var status = Add(root, new VisualElement(), "panel", "status");
             dayLabel = Add(status, new Label(), "label");
             timeLabel = Add(status, new Label(), "label");
-            moneyLabel = Add(status, new Label(), "label");
             hungerFill = NeedRow(status, "hud.hunger", new Color(0.9f, 0.6f, 0.2f));
             thirstFill = NeedRow(status, "hud.thirst", new Color(0.3f, 0.6f, 0.95f));
             energyFill = NeedRow(status, "hud.energy", new Color(0.4f, 0.85f, 0.4f));
@@ -50,6 +49,15 @@ namespace Gruenderzeit.UI
             promptLabel = Add(root, new Label(), "prompt");
             toastLabel = Add(root, new Label(), "toast");
             nightLabel = Add(root, new Label(Game.T("hud.night")), "night");
+
+            // Geldbörse unten rechts: der Geldschein zeigt den Kontostand
+            var wallet = Add(root, new VisualElement(), "wallet");
+            var note = Add(wallet, new VisualElement(), "note");
+            var noteFrame = Add(note, new VisualElement(), "note-frame");
+            Add(noteFrame, new Label(Game.T("currency")), "note-currency");
+            moneyLabel = Add(noteFrame, new Label(), "note-value");
+            var leather = Add(wallet, new VisualElement(), "leather");
+            Add(leather, new VisualElement(), "leather-seam");
 
             BuildMenu(root);
 
@@ -89,7 +97,7 @@ namespace Gruenderzeit.UI
             var s = Game.Sim.State;
             dayLabel.text = Game.T("hud.day", s.Clock.Day);
             timeLabel.text = Format.TimeOfDay(s.Clock.MinuteOfDay);
-            moneyLabel.text = Format.Money(s.Finance.BalanceCents) + " " + Game.T("currency");
+            moneyLabel.text = Format.Money(s.Finance.BalanceCents);
             SetNeed(hungerFill, s.Needs.Hunger);
             SetNeed(thirstFill, s.Needs.Thirst);
             SetNeed(energyFill, s.Needs.Energy);

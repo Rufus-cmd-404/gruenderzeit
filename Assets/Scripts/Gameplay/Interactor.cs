@@ -87,6 +87,7 @@ namespace Gruenderzeit.Gameplay
             if (Held != null) { Game.Show(Game.T("msg.hands_full")); return false; }
             Held = pickup;
             pickup.AttachTo(handAnchor);
+            GameAudio.Play("pickup");
             return true;
         }
 
@@ -109,6 +110,7 @@ namespace Gruenderzeit.Gameplay
         {
             if (Held == null) return;
             Held.Detach(transform.forward * 1.5f);
+            GameAudio.Play("drop");
             Held = null;
         }
     }

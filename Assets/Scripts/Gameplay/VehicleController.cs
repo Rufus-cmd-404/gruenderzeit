@@ -114,6 +114,7 @@ namespace Gruenderzeit.Gameplay
             occupant = player;
             Driven = this;
             player.EnterSeat(driverSeat);
+            GameAudio.Play("car_door");
             Game.Sim.SetPlayerVehicle(vehicleId);
         }
 
@@ -125,6 +126,7 @@ namespace Gruenderzeit.Gameplay
             if (Driven == this) Driven = null;
             Game.Sim.SetPlayerVehicle(null);
             player.LeaveSeat();
+            GameAudio.Play("car_door");
             Vector3 exit = exitPoints[0].position;
             foreach (var p in exitPoints)
             {
@@ -256,6 +258,7 @@ namespace Gruenderzeit.Gameplay
             double damage = Game.Sim.ApplyCollision(vehicleId, deltaKmh);
             if (damage <= 0.005) return;
             lastCrash = Time.time;
+            GameAudio.Play("crash");
             Game.Show(Game.T("msg.crash", Mathf.RoundToInt((float)damage * 100f)));
         }
     }

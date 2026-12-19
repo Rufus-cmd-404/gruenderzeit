@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "sounds": [
+    { "id": "ambience", "clips": ["ambience_town"], "volume": 0.5, "pitchVariation": 0, "messages": [] },
+    { "id": "step_grass", "clips": ["footstep_grass_"], "volume": 0.35, "pitchVariation": 0.1, "messages": [] },
+    { "id": "step_hard", "clips": ["footstep_concrete_"], "volume": 0.35, "pitchVariation": 0.1, "messages": [] },
+    { "id": "step_wood", "clips": ["footstep_wood_"], "volume": 0.35, "pitchVariation": 0.1, "messages": [] },
+    { "id": "pickup", "clips": ["cloth"], "volume": 0.7, "pitchVariation": 0.1, "messages": [] },
+    { "id": "drop", "clips": ["impactSoft_medium_"], "volume": 0.6, "pitchVariation": 0.1, "messages": ["msg.parcel_loaded", "msg.parcel_delivered"] },
+    { "id": "coins", "clips": ["handleCoins"], "volume": 0.9, "pitchVariation": 0.05, "messages": ["msg.bought", "msg.refueled", "msg.repaired", "msg.job_done", "msg.job_done_late"] },
+    { "id": "consume", "clips": ["chop"], "volume": 0.5, "pitchVariation": 0.1, "messages": ["msg.consumed"] },
+    { "id": "success", "clips": ["confirmation_001"], "volume": 0.6, "pitchVariation": 0, "messages": ["msg.job_accepted", "msg.property_bought", "msg.property_finished"] },
+    { "id": "denied", "clips": ["error_004"], "volume": 0.4, "pitchVariation": 0, "messages": [] },
+    { "id": "phone_open", "clips": ["open_001"], "volume": 0.4, "pitchVariation": 0, "messages": [] },
+    { "id": "phone_close", "clips": ["close_001"], "volume": 0.4, "pitchVariation": 0, "messages": [] },
+    { "id": "work", "clips": ["scratch_"], "volume": 0.35, "pitchVariation": 0.15, "messages": [] },
+    { "id": "car_door", "clips": ["doorClose_"], "volume": 0.7, "pitchVariation": 0.05, "messages": [] },
+    { "id": "crash", "clips": ["impactPlate_heavy_"], "volume": 1.0, "pitchVariation": 0.1, "messages": [] },
+    { "id": "engine_start", "clips": ["2CV6Ignition"], "volume": 0.5, "pitchVariation": 0, "messages": [] },
+    { "id": "engine_loop", "clips": ["EngineLoop"], "volume": 0.55, "pitchVariation": 0, "messages": [] }
+  ]
+}
