@@ -11,7 +11,7 @@ using UnityEngine.Rendering.Universal;
 
 namespace Gruenderzeit.EditorTools
 {
-    /// <summary>Aussehen der Welt: Texturen, Häuser, Bäume, Licht, Geräusche. Pakete siehe Tools/import_packages.py.</summary>
+    /// <summary>Aussehen der Welt: Texturen, Häuser, Bäume, Licht, Geräusche. Pakete siehe Tools/import_packages.js.</summary>
     public static partial class ProjectSetup
     {
         const string Packs = "Assets/ThirdParty/";
@@ -97,7 +97,7 @@ namespace Gruenderzeit.EditorTools
                 ? Directory.GetFiles(Packs + pack, name + ".prefab", SearchOption.AllDirectories).FirstOrDefault(p => !p.Contains("HDRP") && !p.Contains("Built"))
                 : null;
             if (path == null)
-                throw new System.InvalidOperationException($"Modell fehlt: {pack}/{name}. Pakete laden und Tools/import_packages.py ausführen.");
+                throw new System.InvalidOperationException($"Modell fehlt: {pack}/{name}. Pakete laden und Tools/import_packages.js ausführen.");
             var asset = AssetDatabase.LoadAssetAtPath<GameObject>(path.Replace('\\', '/'));
             var go = (GameObject)PrefabUtility.InstantiatePrefab(asset);
             go.transform.SetParent(parent, false);

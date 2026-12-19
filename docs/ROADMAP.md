@@ -256,6 +256,8 @@ M0 ist abgenommen und in `main`. M1 läuft auf dem Branch `m1-das-hq`. Testkette
 - Wege über das Straßennetz (`RoadNetwork`), große Karte (M oder Handy), Minimap mit Route (`Navigator`, `MapView`)
 - Gestaltete Ecke am Start als Vorlage (`ProjectSetup.Corner.cs`): Park mit Beeten, Hecken, Laternen, Haus der Mutter, Kiosk, Tankstelle, Werkstatt. `ShopFront` gilt für alle Läden der Stadt
 
+**Asset-Pakete:** `node Tools/import_packages.js [Name ...]` holt sie aus dem Asset-Store-Cache nach `Assets/ThirdParty/`. Elf neue Pakete (Scheune, Werkstatt, Diner, Tankstellen, Häuser, Büsche, Kiosk) liegen dort, sind aber noch nicht in Unity geöffnet und nicht in der Szene verbaut.
+
 **UI-Stil (Vorgabe vom 19.12.2026):** Symbol oder Zahl vor Text, keine Sätze im HUD. Farben, Abstände und Klassen stehen oben in `Assets/UI/Hud.uss`, Bausteine in `Ui.cs`, Symbole in `Icon.cs` (in Texten als `:food:`, Tasten als `[E]`). Erfolge, die man ohnehin sieht, bekommen nur ein Geräusch (`GameManager.Quiet`). Bedienhinweise verschwinden nach fünf Malen (`Hints`).
 
 **Licht:** `DayCycle` steuert Sonne, Himmel, Laternen und Scheinwerfer nach der Spieluhr. Neue Nachtlampen dort anmelden (`ProjectSetup.BuildDayCycle`).
