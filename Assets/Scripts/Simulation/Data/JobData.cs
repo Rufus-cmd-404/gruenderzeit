@@ -3,7 +3,7 @@ using System.Collections.Generic;
 namespace Gruenderzeit.Simulation
 {
     public enum LocationKind { Business, Home }
-    public enum LocationBuilding { House, Shop, Warehouse }
+    public enum LocationBuilding { House, Shop, Warehouse, Cottage, Barn }
 
     /// <summary>Adresse in der Welt (Assets/Data/locations.json), Meter.</summary>
     public sealed class LocationDefinition

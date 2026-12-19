@@ -10,7 +10,7 @@ namespace Gruenderzeit.UI
     /// <summary>Gezeichnete Karte mit Straßen, Häusern, Route, Markierungen und Spielerpfeil. Für Minimap und große Karte.</summary>
     public sealed class MapView : VisualElement
     {
-        static readonly Color Street = new Color(0.46f, 0.49f, 0.55f), House = new Color(0.22f, 0.245f, 0.29f), Park = new Color(0.17f, 0.29f, 0.2f);
+        static readonly Color Street = new Color(0.46f, 0.49f, 0.55f), House = new Color(0.22f, 0.245f, 0.29f), Park = new Color(0.17f, 0.29f, 0.2f), Field = new Color(0.36f, 0.32f, 0.19f);
         static readonly Color RouteColor = new Color(0.96f, 0.72f, 0.26f), Arrow = Color.white;
         const float StreetMeters = 8f, MinStreetPixels = 3f;
 
@@ -128,6 +128,7 @@ namespace Gruenderzeit.UI
             var p = context.painter2D;
             float reach = contentRect.size.magnitude / 2f / scale;
 
+            Fill(p, WorldMap.Instance.Fields, Field, reach);
             Fill(p, WorldMap.Instance.Parks, Park, reach);
             Fill(p, WorldMap.Instance.Buildings, House, reach);
 

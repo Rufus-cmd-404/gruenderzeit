@@ -104,7 +104,7 @@ namespace Gruenderzeit.EditorTools
 
             var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
             ground.name = "Ground";
-            ground.transform.localScale = new Vector3(120f, 1f, 100f);
+            ground.transform.localScale = new Vector3(160f, 1f, 140f);
             ground.GetComponent<Renderer>().sharedMaterial = Mat("Grass", new Color(0.36f, 0.45f, 0.28f));
 
             Box("Path", null, new Vector3(0f, 0.01f, 2f), new Vector3(34f, 0.02f, 2f), Mat("Pavement", new Color(0.55f, 0.54f, 0.5f)));

@@ -30,6 +30,7 @@ namespace Gruenderzeit.Gameplay
 
         [SerializeField] Area[] buildings = new Area[0];
         [SerializeField] Area[] parks = new Area[0];
+        [SerializeField] Area[] fields = new Area[0];
         [SerializeField] Place[] places = new Place[0];
         [SerializeField] Rect bounds;
 
@@ -37,6 +38,7 @@ namespace Gruenderzeit.Gameplay
 
         public Area[] Buildings => buildings;
         public Area[] Parks => parks;
+        public Area[] Fields => fields;
         public Place[] Places => places;
         /// <summary>Ausschnitt für die große Karte.</summary>
         public Rect Bounds => bounds;
@@ -49,9 +51,9 @@ namespace Gruenderzeit.Gameplay
         }
 
 #if UNITY_EDITOR
-        public void EditorSetup(Area[] houses, Area[] green, Place[] fixedPlaces, Rect view)
+        public void EditorSetup(Area[] houses, Area[] green, Area[] farmland, Place[] fixedPlaces, Rect view)
         {
-            buildings = houses; parks = green; places = fixedPlaces; bounds = view;
+            buildings = houses; parks = green; fields = farmland; places = fixedPlaces; bounds = view;
         }
 #endif
     }

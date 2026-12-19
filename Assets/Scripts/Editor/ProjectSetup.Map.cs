@@ -12,13 +12,24 @@ namespace Gruenderzeit.EditorTools
         const float RoadWidth = 7f, WalkWidth = 2.5f, RoadY = 0.032f, WalkY = 0.02f;
         /// <summary>Abstand der Hausfront zur Straßenmitte.</summary>
         const float FrontDistance = 10.2f;
-        static readonly Rect MapBounds = new Rect(-425f, -255f, 840f, 545f);
+        static readonly Rect MapBounds = new Rect(-665f, -365f, 1330f, 730f);
 
         static readonly Dictionary<RoadZone, int[]> ZoneBuildings = new Dictionary<RoadZone, int[]>
         {
             [RoadZone.Suburb] = new[] { 6, 8, 12, 6, 8, 14 },
             [RoadZone.Town] = new[] { 5, 14, 12, 11, 5, 14, 10 },
-            [RoadZone.Center] = new[] { 11, 4, 7, 5, 3, 14 },
+            [RoadZone.Center] = new[] { 11, 4, 5, 3, 14, 10, 5, 11, 7, 13 },
+        };
+
+        static readonly WorldMap.Area HomePark = AreaOf(-34f, 20f, -6f, 92f), CityPark = AreaOf(124f, 316f, 114f, 186f);
+        static readonly WorldMap.Area[] Forests =
+        {
+            AreaOf(485f, 665f, 36f, 365f), AreaOf(-665f, -485f, -365f, -232f), AreaOf(-665f, -485f, 312f, 365f), AreaOf(-665f, -622f, 90f, 312f),
+        };
+        static readonly (string material, WorldMap.Area area)[] Fields =
+        {
+            ("FieldWheat", AreaOf(-588f, -487f, -32f, 42f)), ("FieldSoil", AreaOf(-562f, -487f, -122f, -38f)), ("FieldGreen", AreaOf(-570f, -487f, -205f, -128f)),
+            ("FieldGreen", AreaOf(-663f, -626f, -45f, 50f)), ("FieldWheat", AreaOf(-663f, -626f, -205f, -51f)),
         };
 
         static List<WorldMap.Area> taken, footprints;
@@ -52,10 +63,11 @@ namespace Gruenderzeit.EditorTools
             mapRandom = new System.Random(7);
             taken = new List<WorldMap.Area>
             {
-                AreaOf(-34f, 20f, -6f, 92f),    // Park mit Haus der Mutter und Kiosk
-                AreaOf(-44f, 44f, -56f, -16f),  // Halle, Tankstelle, Werkstatt
-                AreaOf(-405f, -255f, 40f, 270f) // offene Wiese, auch Teststrecke
+                HomePark,
+                AreaOf(-44f, 44f, -56f, -16f), // Halle, Tankstelle, Werkstatt
+                AreaOf(-75f, 75f, 360f, 600f)  // offene Wiese nördlich der Stadt, auch Teststrecke
             };
+            taken.AddRange(Fields.Select(f => f.area));
             footprints = new List<WorldMap.Area>();
             foreach (var l in data.Locations.Locations)
             {
@@ -107,14 +119,15 @@ namespace Gruenderzeit.EditorTools
 
             // Unsichtbarer Rand
             foreach (var (pos, size) in new[] {
-                (new Vector3(0f, 10f, 400f), new Vector3(1060f, 20f, 2f)), (new Vector3(0f, 10f, -380f), new Vector3(1060f, 20f, 2f)),
-                (new Vector3(530f, 10f, 10f), new Vector3(2f, 20f, 800f)), (new Vector3(-530f, 10f, 10f), new Vector3(2f, 20f, 800f)) })
+                (new Vector3(0f, 10f, 620f), new Vector3(1480f, 20f, 2f)), (new Vector3(0f, 10f, -460f), new Vector3(1480f, 20f, 2f)),
+                (new Vector3(740f, 10f, 80f), new Vector3(2f, 20f, 1080f)), (new Vector3(-740f, 10f, 80f), new Vector3(2f, 20f, 1080f)) })
             {
                 var wall = new GameObject("WorldEdge").AddComponent<BoxCollider>();
                 wall.transform.SetParent(root, false);
                 wall.transform.localPosition = pos;
                 wall.size = size;
             }
+            BuildCountryside(root);
         }
 
         /// <summary>Straßenlaternen auf der linken Seite, Ausleger zur Straße.</summary>
@@ -126,7 +139,7 @@ namespace Gruenderzeit.EditorTools
                 Vector2 a = new Vector2((float)roads.Nodes[s.A].X, (float)roads.Nodes[s.A].Z), b = new Vector2((float)roads.Nodes[s.B].X, (float)roads.Nodes[s.B].Z);
                 Vector2 dir = (b - a).normalized, left = new Vector2(-dir.y, dir.x);
                 float length = Vector2.Distance(a, b);
-                int count = Mathf.Max(1, Mathf.CeilToInt((length - 20f) / 38f));
+                int count = Mathf.Max(1, Mathf.RoundToInt(length / 37f));
                 for (int i = 0; i < count; i++)
                 {
                     Vector2 p = a + dir * (10f + (length - 20f) * (i + 0.5f) / count) + left * (RoadWidth / 2f + 0.4f);
@@ -173,7 +186,7 @@ namespace Gruenderzeit.EditorTools
         static void FillCity(Transform root)
         {
             var roads = LoadData().Roads;
-            int houses = 0, halls = 0;
+            int houses = 0, halls = 0, cottages = 0;
             foreach (var s in roads.Segments.Where(s => s.Edge.Zone != RoadZone.None))
             {
                 Vector2 a = new Vector2((float)roads.Nodes[s.A].X, (float)roads.Nodes[s.A].Z), b = new Vector2((float)roads.Nodes[s.B].X, (float)roads.Nodes[s.B].Z);
@@ -185,29 +198,31 @@ namespace Gruenderzeit.EditorTools
                     float yaw = Yaw(into);
                     for (float d = 10f; d < length - 10f;)
                     {
-                        bool industry = s.Edge.Zone == RoadZone.Industry;
-                        int number = industry ? 0 : ZoneBuildings[s.Edge.Zone][mapRandom.Next(ZoneBuildings[s.Edge.Zone].Length)];
-                        Vector2 size = industry ? new Vector2(Rand(20f, 34f), Rand(16f, 24f)) : BuildingSize(number);
-                        float gap = s.Edge.Zone == RoadZone.Suburb ? 7f : industry ? 9f : 2.5f;
+                        bool industry = s.Edge.Zone == RoadZone.Industry, village = s.Edge.Zone == RoadZone.Village;
+                        bool garden = village || s.Edge.Zone == RoadZone.Suburb;
+                        int number = industry || village ? 0 : ZoneBuildings[s.Edge.Zone][mapRandom.Next(ZoneBuildings[s.Edge.Zone].Length)];
+                        Vector2 size = industry ? new Vector2(Rand(20f, 34f), Rand(16f, 24f)) : village ? new Vector2(Rand(9f, 12.5f), Rand(8f, 10f)) : BuildingSize(number);
+                        float gap = village ? 9f : garden ? 7f : industry ? 9f : 2.5f;
                         Vector2 at = a + dir * (d + size.x / 2f);
-                        float front = FrontDistance + (industry ? 5f : s.Edge.Zone == RoadZone.Suburb ? 2f : 0f);
+                        float front = FrontDistance + (industry ? 5f : village ? Rand(2f, 5f) : garden ? 2f : 0f);
                         var lot = new WorldMap.Area { center = at + into * (front + size.y / 2f), half = size / 2f + new Vector2(gap / 2f, 0.5f), yaw = yaw };
                         if (d + size.x > length - 4f || !Free(lot)) { d += 4f; continue; }
                         taken.Add(lot);
                         var pos = new Vector3(at.x + into.x * front, 0f, at.y + into.y * front);
                         if (industry) Warehouse(root, pos, yaw, size.x, size.y, halls++);
+                        else if (village) Cottage(root, pos, yaw, size.x, size.y, cottages++);
                         else
                         {
                             PlaceHouse(number, root, pos, yaw, Walls[mapRandom.Next(Walls.Length)]);
                             houses++;
                         }
-                        Paved(root, at, into, yaw, s.Edge.Zone == RoadZone.Suburb ? 2.4f : size.x, front);
-                        if (s.Edge.Zone == RoadZone.Suburb) TreeAt(root, at + dir * (size.x / 2f + gap / 2f) + into * (front + Rand(0f, 6f)), 1f, true);
+                        Paved(root, at, into, yaw, garden ? 2.4f : size.x, front);
+                        if (garden) TreeAt(root, at + dir * (size.x / 2f + gap / 2f) + into * (front + Rand(0f, 6f)), 1f, true);
                         d += size.x + gap;
                     }
                 }
             }
-            Debug.Log($"[Gruenderzeit] Testszene: {houses} Häuser, {halls} Gewerbehallen, {roads.Segments.Count} Straßenstücke");
+            Debug.Log($"[Gruenderzeit] Testszene: {houses} Häuser, {halls} Gewerbehallen, {cottages} Dorfhäuser, {roads.Segments.Count} Straßenstücke");
         }
 
         /// <summary>Pflaster zwischen Gehweg und Haus.</summary>
@@ -279,6 +294,142 @@ namespace Gruenderzeit.EditorTools
             return holder.gameObject;
         }
 
+        static Mesh gable;
+
+        /// <summary>Dorfhaus mit Satteldach, als Scheune größer und aus Holz. front = Mitte der Vorderseite.</summary>
+        static void Cottage(Transform parent, Vector3 front, float yaw, float w, float d, int number, bool barn = false)
+        {
+            var root = new GameObject(barn ? "Barn" : "Cottage").transform;
+            root.SetParent(parent, false);
+            root.SetPositionAndRotation(front, Quaternion.Euler(0f, yaw, 0f));
+            float h = barn ? 4.6f : 3f + number % 2 * 0.5f, rise = d * (barn ? 0.4f : 0.5f), angle = Mathf.Atan2(rise, d / 2f) * Mathf.Rad2Deg;
+            Color[] plaster = { new Color(1f, 0.95f, 0.84f), new Color(0.92f, 0.8f, 0.62f), new Color(0.86f, 0.9f, 0.9f), new Color(0.95f, 0.84f, 0.78f) };
+            var wall = barn ? TexturedMat("BarnWall", "Plaster", 3f, new Color(0.4f, 0.25f, 0.18f))
+                : number % 5 == 4 ? TexturedMat("WallBrickRed", "Brick", 1.6f, new Color(0.9f, 0.82f, 0.8f))
+                : TexturedMat("CottageWall" + number % 4, "Plaster", 2.5f, plaster[number % 4]);
+            var tiles = number % 3 == 1 ? TexturedMat("CottageRoofDark", "ConcreteDark", 2f, new Color(0.62f, 0.58f, 0.56f)) : TexturedMat("CottageRoofRed", "Concrete", 2f, new Color(0.46f, 0.27f, 0.21f));
+            var trim = PlainMat("TrimWhite", new Color(0.86f, 0.85f, 0.81f), 0.2f);
+            var glass = PlainMat("Window", new Color(0.09f, 0.12f, 0.15f), 0.78f);
+            Box("Walls", root, new Vector3(0f, h / 2f, d / 2f), new Vector3(w, h, d), wall);
+            Decor(Box("Plinth", root, new Vector3(0f, 0.2f, d / 2f), new Vector3(w + 0.1f, 0.4f, d + 0.1f), TexturedMat("Stone", "Concrete", 3f, new Color(0.78f, 0.75f, 0.7f))));
+
+            if (gable == null)
+            {
+                Vector3 a = new Vector3(-0.5f, 0f, -0.5f), b = new Vector3(-0.5f, 1f, 0f), c = new Vector3(-0.5f, 0f, 0.5f), r = Vector3.right;
+                gable = new Mesh { name = "Gable", vertices = new[] { a, c, b, a + r, b + r, c + r }, triangles = new[] { 0, 1, 2, 3, 4, 5 } };
+                gable.RecalculateNormals();
+                gable.RecalculateBounds();
+            }
+            var ends = new GameObject("Gable");
+            ends.transform.SetParent(root, false);
+            ends.transform.localPosition = new Vector3(0f, h, d / 2f);
+            ends.transform.localScale = new Vector3(w, rise, d);
+            ends.AddComponent<MeshFilter>().sharedMesh = gable;
+            ends.AddComponent<MeshRenderer>().sharedMaterial = wall;
+            float slope = Mathf.Sqrt(rise * rise + d * d / 4f) + 0.5f;
+            foreach (float s in new[] { -1f, 1f })
+            {
+                var tilt = Quaternion.Euler(s * angle, 0f, 0f);
+                var slab = Box("Roof", root, new Vector3(0f, h + rise, d / 2f) + tilt * new Vector3(0f, 0.09f, s * slope / 2f), new Vector3(w + 0.8f, 0.18f, slope), tiles);
+                slab.transform.localRotation = tilt;
+                Decor(slab);
+            }
+
+            void Window(Vector3 at, float width, float height, bool side)
+            {
+                Decor(Box("WindowFrame", root, at, side ? new Vector3(0.08f, height + 0.2f, width + 0.2f) : new Vector3(width + 0.2f, height + 0.2f, 0.08f), trim));
+                Decor(Box("Window", root, at, side ? new Vector3(0.12f, height, width) : new Vector3(width, height, 0.12f), glass));
+            }
+            if (barn)
+            {
+                Decor(Box("GateFrame", root, new Vector3(-w / 4f, 1.85f, 0f), new Vector3(4.4f, 3.7f, 0.1f), trim));
+                Decor(Box("Gate", root, new Vector3(-w / 4f, 1.75f, 0f), new Vector3(4f, 3.5f, 0.16f), Mat("Wood", default)));
+            }
+            else
+            {
+                Decor(Box("Chimney", root, new Vector3(w * 0.28f, h + rise * 0.95f, d * 0.62f), new Vector3(0.6f, 1.6f, 0.6f), TexturedMat("WallBrickRed", "Brick", 1.6f, new Color(0.9f, 0.82f, 0.8f))));
+                Decor(Box("DoorFrame", root, new Vector3(0f, 1.1f, 0f), new Vector3(1.25f, 2.2f, 0.1f), trim));
+                Decor(Box("Door", root, new Vector3(0f, 1.05f, 0f), new Vector3(1f, 2.1f, 0.16f), Mat("Wood", default)));
+                foreach (float z in new[] { 0f, d }) foreach (float x in new[] { -w * 0.3f, w * 0.3f }) Window(new Vector3(x, 1.6f, z), 1.2f, 1.2f, false);
+            }
+            foreach (float x in new[] { -w / 2f, w / 2f })
+            {
+                Window(new Vector3(x, h + rise * 0.3f, d / 2f), 0.9f, 1f, true);
+                Window(new Vector3(x, 1.6f, d / 2f), 1.2f, 1.2f, true);
+            }
+            AddFootprint(front, yaw, w, d);
+        }
+
+        // ---------- Land ----------
+
+        static void Ground(string name, Transform root, WorldMap.Area area, float y, Material mat)
+        {
+            var mesh = new GroundMesh();
+            mesh.Strip(area.center - Vector2.up * area.half.y, area.center + Vector2.up * area.half.y, area.half.x * 2f, y);
+            mesh.Build(name, root, mat, false);
+        }
+
+        /// <summary>Felder mit Strohballen, Wälder und der Stadtpark.</summary>
+        static void BuildCountryside(Transform root)
+        {
+            var mats = new Dictionary<string, Material>
+            {
+                ["FieldWheat"] = TexturedMat("FieldWheat", "Grass", 2.2f, new Color(1.35f, 1.02f, 0.85f)),
+                ["FieldGreen"] = TexturedMat("FieldGreen", "Grass", 1.4f, new Color(0.62f, 0.85f, 0.5f)),
+                ["FieldSoil"] = TexturedMat("FieldSoil", "Concrete", 4f, new Color(0.36f, 0.25f, 0.17f)),
+            };
+            foreach (var (material, area) in Fields)
+            {
+                Ground(material, root, area, 0.015f, mats[material]);
+                if (material != "FieldWheat") continue;
+                for (int i = 0; i < 9; i++)
+                {
+                    var bale = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+                    bale.name = "HayBale";
+                    Decor(bale);
+                    bale.AddComponent<BoxCollider>();
+                    bale.transform.SetParent(root, false);
+                    bale.transform.localPosition = new Vector3(area.center.x + area.half.x * Rand(-0.85f, 0.85f), 0.72f, area.center.y + area.half.y * Rand(-0.9f, 0.9f));
+                    bale.transform.localRotation = Quaternion.Euler(0f, Rand(0f, 180f), 90f);
+                    bale.transform.localScale = new Vector3(1.5f, 0.65f, 1.5f);
+                    bale.GetComponent<Renderer>().sharedMaterial = PlainMat("Hay", new Color(0.74f, 0.58f, 0.28f), 0.05f);
+                }
+            }
+
+            // Stadtpark: zwei gekreuzte Wege, locker Bäume
+            var paths = new GroundMesh();
+            Vector2 c = CityPark.center, h = CityPark.half + Vector2.one * 8.2f;
+            foreach (var (from, to) in new[] { (c - Vector2.right * h.x, c + Vector2.right * h.x), (c - Vector2.up * h.y, c + Vector2.up * h.y) })
+            {
+                paths.Strip(from, to, 3f, 0.015f);
+                taken.Add(new WorldMap.Area { center = c, half = new Vector2(2.5f, Vector2.Distance(from, to) / 2f), yaw = Yaw(to - from) });
+            }
+            paths.Disc(c, 9f, 0.016f);
+            taken.Add(new WorldMap.Area { center = c, half = Vector2.one * 9f });
+            paths.Build("ParkPaths", root, Mat("Pavement", default), false);
+            int trees = Plant(root, CityPark, 15f, true);
+            taken.Add(CityPark);
+
+            var floor = TexturedMat("ForestFloor", "Grass", 2.2f, new Color(0.62f, 0.6f, 0.42f));
+            foreach (var forest in Forests)
+            {
+                Ground("ForestFloor", root, forest, 0.008f, floor);
+                trees += Plant(root, forest, 9.5f, false);
+                taken.Add(forest);
+            }
+            Debug.Log($"[Gruenderzeit] Testszene: {trees} Bäume in Wald und Park");
+        }
+
+        /// <summary>Bäume im unregelmäßigen Raster, Wege und Straßen bleiben frei.</summary>
+        static int Plant(Transform root, WorldMap.Area area, float spacing, bool town)
+        {
+            int count = 0;
+            for (float x = -area.half.x + spacing / 2f; x < area.half.x; x += spacing)
+                for (float z = -area.half.y + spacing / 2f; z < area.half.y; z += spacing)
+                    if (TreeAt(root, area.center + new Vector2(x + Rand(-0.35f, 0.35f) * spacing, z + Rand(-0.35f, 0.35f) * spacing), town ? 1.1f : 1.35f, town)) count++;
+            return count;
+        }
+
         // ---------- Grün ----------
 
         // Keine Kastanien: ihrem Paket fehlt die Blatt-Textur, sie wären weiß
@@ -302,9 +453,9 @@ namespace Gruenderzeit.EditorTools
         {
             var roads = LoadData().Roads;
             int planted = 0;
-            for (int i = 0; i < 1500 && planted < 260; i++)
+            for (int i = 0; i < 2500 && planted < 260; i++)
             {
-                var p = new Vector2(Rand(-470f, 470f), Rand(-320f, 345f));
+                var p = new Vector2(Rand(-700f, 700f), Rand(-420f, 420f));
                 roads.Snap(new MapPoint(p.x, p.y), out int segment);
                 var near = roads.Snap(new MapPoint(p.x, p.y), out _);
                 float distance = (float)near.DistanceTo(new MapPoint(p.x, p.y));
@@ -313,6 +464,13 @@ namespace Gruenderzeit.EditorTools
                 if (!TreeAt(root, p, 1.3f, false)) continue;
                 taken.Add(new WorldMap.Area { center = p, half = Vector2.one * 2.5f });
                 planted++;
+            }
+            // Einzelne Bäume in den Innenhöfen der Stadt
+            for (int i = 0; i < 1400; i++)
+            {
+                var p = new Vector2(Rand(-430f, 430f), Rand(-300f, 295f));
+                if (roads.Snap(new MapPoint(p.x, p.y), out _).DistanceTo(new MapPoint(p.x, p.y)) < 24 || !TreeAt(root, p, 1.1f, true)) continue;
+                taken.Add(new WorldMap.Area { center = p, half = Vector2.one * 5f });
             }
         }
 
@@ -325,7 +483,7 @@ namespace Gruenderzeit.EditorTools
             }
             var hall = AreaOf(-7f, 7f, -42f, -24f);
             footprints.AddRange(new[] { hall, AreaOf(-19f, -11f, 9f, 15f), AreaOf(10f, 14f, 8.5f, 11.5f), AreaOf(25f, 35f, -23.5f, -16.5f), AreaOf(-35f, -25f, -24f, -16f) });
-            new GameObject("WorldMap").AddComponent<WorldMap>().EditorSetup(footprints.ToArray(), new[] { AreaOf(-34f, 20f, -6f, 92f) }, new[]
+            new GameObject("WorldMap").AddComponent<WorldMap>().EditorSetup(footprints.ToArray(), Forests.Concat(new[] { HomePark, CityPark }).ToArray(), Fields.Select(f => f.area).ToArray(), new[]
             {
                 At("moon", "place.home", "MotherHouse"), At("food", "shop.kiosk", "Kiosk"), At("fuel", "shop.fuel", "GasStation"),
                 At("wrench", "shop.workshop", "Workshop"), At("property", "property.hall_first", "Hall"),

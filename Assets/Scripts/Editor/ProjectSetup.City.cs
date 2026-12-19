@@ -163,6 +163,8 @@ namespace Gruenderzeit.EditorTools
             Vector3 front = root.TransformPoint(new Vector3(0f, 0f, 1.2f));
             float yaw = root.eulerAngles.y;
             if (building == LocationBuilding.Warehouse) Warehouse(root, front, yaw, 18f, 22f, number * 4 + 3);
+            else if (building == LocationBuilding.Cottage) Cottage(root, front, yaw, 11f, 9f, number);
+            else if (building == LocationBuilding.Barn) Cottage(root, front, yaw, 17f, 12f, 0, true);
             else PlaceHouse(building == LocationBuilding.Shop ? 12 : number % 2 == 0 ? 8 : 6, root, front, yaw, Walls[number % Walls.Length]);
             Box("Forecourt", root, new Vector3(0f, 0.01f, -0.9f), new Vector3(15.6f, 0.02f, 4.2f), Mat("Pavement", default));
         }

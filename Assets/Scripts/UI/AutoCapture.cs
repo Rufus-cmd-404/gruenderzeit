@@ -44,10 +44,7 @@ namespace Gruenderzeit.UI
                 player.Teleport(new Vector3(v[0], 0.1f, v[1]), v[2]);
                 yield return new WaitForSeconds(0.5f);
                 yield return Shot(p[0]);
-                int frames = Time.frameCount;
-                float since = Time.realtimeSinceStartup;
-                yield return new WaitForSeconds(0.5f);
-                Debug.Log($"[Bildrate] {p[0]}: {(Time.frameCount - frames) / (Time.realtimeSinceStartup - since):F0} Bilder/s");
+                yield return Rate(p[0]);
             }
             game.Show(game.Sim.AcceptJob(game.Sim.State.Jobs.Offers[0].Id));
             game.SetPhoneOpen(true);
@@ -99,6 +96,7 @@ namespace Gruenderzeit.UI
                 game.Sim.State.Clock.MinuteOfDay = minute;
                 yield return new WaitForSeconds(0.3f);
                 yield return Shot("street_" + minute);
+                yield return Rate("street_" + minute);
             }
             game.SetPaused(true);
             yield return new WaitForSeconds(0.5f);
@@ -124,6 +122,14 @@ namespace Gruenderzeit.UI
                 for (int i = 0; i < w.Count; i++) game.Sim.Work(id, w.Kind, i, w.ToolId, w.Seconds);
             yield return new WaitForSeconds(0.5f);
             yield return Shot("hall_new");
+        }
+
+        static IEnumerator Rate(string name)
+        {
+            int frames = Time.frameCount;
+            float since = Time.realtimeSinceStartup;
+            yield return new WaitForSeconds(0.5f);
+            Debug.Log($"[Bildrate] {name}: {(Time.frameCount - frames) / (Time.realtimeSinceStartup - since):F0} Bilder/s");
         }
 
         IEnumerator Shot(string name)

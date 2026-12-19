@@ -150,6 +150,20 @@
     "location.loc_home_rossi": "Familie Rossi",
     "map.title": "Karte",
     "hud.map_hint": "[M] Karte",
-    "place.home": "Zuhause"
+    "place.home": "Zuhause",
+    "location.loc_fashion": "Modehaus Vogt",
+    "location.loc_electronics": "Elektro Winter",
+    "location.loc_doctor": "Praxis Dr. Sommer",
+    "location.loc_cafe": "Café Morgenrot",
+    "location.loc_village_store": "Dorfladen Ilse",
+    "location.loc_farm": "Hof Petersen",
+    "location.loc_home_petrov": "Familie Petrov",
+    "location.loc_home_nguyen": "Familie Nguyen",
+    "location.loc_home_bauer": "Familie Bauer",
+    "location.loc_home_wagner": "Familie Wagner",
+    "location.loc_home_costa": "Familie Costa",
+    "location.loc_home_haddad": "Familie Haddad",
+    "location.loc_home_hansen": "Familie Hansen",
+    "location.loc_home_brandt": "Familie Brandt"
   }
 }

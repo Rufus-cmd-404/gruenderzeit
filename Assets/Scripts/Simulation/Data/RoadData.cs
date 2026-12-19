@@ -3,7 +3,7 @@ using System.Collections.Generic;
 namespace Gruenderzeit.Simulation
 {
     /// <summary>Bebauung entlang einer Straße. None = Landstraße ohne Gehweg und Laternen.</summary>
-    public enum RoadZone { None, Suburb, Town, Center, Industry }
+    public enum RoadZone { None, Suburb, Town, Center, Industry, Village }
 
     /// <summary>Punkt auf der Karte in Metern (x = Osten, z = Norden).</summary>
     public readonly struct MapPoint
