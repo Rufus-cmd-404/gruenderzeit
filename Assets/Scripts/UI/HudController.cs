@@ -9,15 +9,16 @@ namespace Gruenderzeit.UI
     [RequireComponent(typeof(UIDocument))]
     public sealed class HudController : MonoBehaviour
     {
-        const float LowNeedThreshold = 25f;
         const float ToastSeconds = 3f;
+        const float JobsRefreshSeconds = 0.25f;
 
         [SerializeField] StyleSheet styleSheet;
         [SerializeField] Interactor interactor;
 
-        Label dayLabel, timeLabel, moneyLabel, promptLabel, toastLabel, nightLabel, speedLabel, jobsLabel;
-        VisualElement hungerFill, thirstFill, energyFill, menuOverlay, vehiclePanel, fuelFill, conditionFill;
-        float toastUntil;
+        Label dayLabel, timeLabel, moneyLabel, toastLabel, nightLabel, speedLabel;
+        VisualElement hungerFill, thirstFill, energyFill, menuOverlay, vehiclePanel, fuelFill, conditionFill, promptRow, jobsPanel;
+        string shownPrompt = "";
+        float toastUntil, nextJobsRefresh;
 
         GameManager Game => GameManager.Instance;
 
@@ -40,13 +41,12 @@ namespace Gruenderzeit.UI
             speedLabel = Add(vehiclePanel, new Label(), "label", "speed");
             fuelFill = NeedRow(vehiclePanel, "hud.fuel", new Color(0.95f, 0.8f, 0.3f));
             conditionFill = NeedRow(vehiclePanel, "hud.condition", new Color(0.6f, 0.75f, 0.85f));
-            Add(vehiclePanel, new Label(Game.T("hud.exit_hint")), "label-small");
+            Ui.SetKeyHints(Add(vehiclePanel, new VisualElement(), "key-row"), Game.T("hud.exit_hint"));
 
-            var jobs = Add(root, new VisualElement(), "panel", "jobs");
-            jobsLabel = Add(jobs, new Label(), "label-small");
+            jobsPanel = Add(root, new VisualElement(), "jobs");
 
             Add(root, new VisualElement(), "crosshair");
-            promptLabel = Add(root, new Label(), "prompt");
+            promptRow = Add(root, new VisualElement(), "prompt");
             toastLabel = Add(root, new Label(), "toast");
             nightLabel = Add(root, new Label(Game.T("hud.night")), "night");
 
@@ -112,34 +112,41 @@ namespace Gruenderzeit.UI
                 SetNeed(conditionFill, v.Condition * 100.0);
             }
 
-            jobsLabel.text = JobsText();
-            promptLabel.text = interactor.Prompt ?? "";
+            if (Time.unscaledTime >= nextJobsRefresh) { nextJobsRefresh = Time.unscaledTime + JobsRefreshSeconds; RefreshJobs(); }
+            string prompt = interactor.Prompt ?? "";
+            if (prompt != shownPrompt) Ui.SetKeyHints(promptRow, shownPrompt = prompt);
             nightLabel.style.display = Game.Sim.IsDayOver ? DisplayStyle.Flex : DisplayStyle.None;
             if (Time.unscaledTime > toastUntil) toastLabel.text = "";
         }
 
-        /// <summary>Oben rechts: nächster Schritt je Auftrag mit Entfernung und Restzeit.</summary>
-        string JobsText()
+        /// <summary>Oben rechts: je Auftrag eine Karte mit Ziel, Entfernung und Restzeit, dazu die laufende Renovierung.</summary>
+        void RefreshJobs()
         {
             var sim = Game.Sim;
-            var sb = new System.Text.StringBuilder();
-            if (sim.State.Jobs.Active.Count == 0) sb.Append(Game.T("hud.phone_hint"));
+            jobsPanel.Clear();
+            if (sim.State.Jobs.Active.Count == 0)
+                Ui.SetKeyHints(Add(jobsPanel, new VisualElement(), "job-card", "key-row"), Game.T("hud.phone_hint"));
             foreach (var job in sim.State.Jobs.Active)
             {
                 var target = sim.NextLocation(job);
-                if (sb.Length > 0) sb.Append("\n\n");
-                sb.Append(job.AtPickup > 0
-                    ? Game.T("hud.job_pickup", sim.LocationName(target.Id), job.AtPickup)
-                    : Game.T("hud.job_deliver", sim.LocationName(target.Id), job.Delivered, job.ItemCount));
                 var p = interactor.transform.position;
                 float meters = Vector2.Distance(new Vector2(p.x, p.z), new Vector2((float)target.X, (float)target.Z));
-                sb.Append('\n').Append(Game.T("hud.job_target", Mathf.RoundToInt(meters), PhoneController.RemainingText(job)));
+                var card = Add(jobsPanel, new VisualElement(), "job-card");
+                Add(card, new Label(job.AtPickup > 0
+                    ? Game.T("hud.job_pickup_short", job.AtPickup)
+                    : Game.T("hud.job_deliver_short", job.Delivered, job.ItemCount)), "job-step");
+                Add(card, new Label(sim.LocationName(target.Id)), "label");
+                var late = Add(card, new Label(Game.T("hud.job_target", Mathf.RoundToInt(meters), PhoneController.RemainingText(job))), "label-small");
+                if (sim.IsLate(job)) late.AddToClassList("amount-out");
             }
             foreach (var p in sim.State.Properties)
-                if (p.Owned && !sim.IsPropertyFinished(p.Id))
-                    sb.Append("\n\n").Append(Game.T("hud.property", Game.T("property." + p.Id),
-                        (int)(sim.WorkProgress(p.Id, true) * 100), (int)(sim.WorkProgress(p.Id, false) * 100)));
-            return sb.ToString();
+            {
+                if (!p.Owned || sim.IsPropertyFinished(p.Id)) continue;
+                var card = Add(jobsPanel, new VisualElement(), "job-card");
+                Add(card, new Label(Game.T("property." + p.Id)), "label");
+                Ui.SetBar(Ui.AddBar(card, Game.T("work.cleaning"), new Color(0.3f, 0.6f, 0.95f)), sim.WorkProgress(p.Id, true) * 100, false);
+                Ui.SetBar(Ui.AddBar(card, Game.T("work.renovating"), new Color(0.9f, 0.6f, 0.2f)), sim.WorkProgress(p.Id, false) * 100, false);
+            }
         }
 
         void OnMessage(string text)
@@ -150,28 +157,11 @@ namespace Gruenderzeit.UI
 
         void OnPausedChanged(bool paused) => menuOverlay.style.display = paused ? DisplayStyle.Flex : DisplayStyle.None;
 
-        VisualElement NeedRow(VisualElement parent, string key, Color color)
-        {
-            var row = Add(parent, new VisualElement(), "need-row");
-            Add(row, new Label(Game.T(key)), "need-name");
-            var bar = Add(row, new VisualElement(), "need-bar");
-            var fill = Add(bar, new VisualElement(), "need-fill");
-            fill.userData = color;
-            return fill;
-        }
+        VisualElement NeedRow(VisualElement parent, string key, Color color) => Ui.AddBar(parent, Game.T(key), color);
 
-        static void SetNeed(VisualElement fill, double value)
-        {
-            fill.style.width = Length.Percent((float)value);
-            fill.style.backgroundColor = value < LowNeedThreshold ? new Color(0.82f, 0.24f, 0.2f) : (Color)fill.userData;
-        }
+        static void SetNeed(VisualElement fill, double value) => Ui.SetBar(fill, value);
 
-        static T Add<T>(VisualElement parent, T child, params string[] classes) where T : VisualElement
-        {
-            foreach (var c in classes) child.AddToClassList(c);
-            parent.Add(child);
-            return child;
-        }
+        static T Add<T>(VisualElement parent, T child, params string[] classes) where T : VisualElement => Ui.Add(parent, child, classes);
 
         static void Quit()
         {

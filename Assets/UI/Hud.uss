@@ -8,7 +8,10 @@
 .need-bar { flex-grow: 1; height: 10px; background-color: rgba(255, 255, 255, 0.15); border-radius: 3px; }
 .need-fill { height: 100%; border-radius: 3px; }
 .crosshair { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin-left: -3px; margin-top: -3px; border-radius: 3px; background-color: rgba(255, 255, 255, 0.85); }
-.prompt { position: absolute; left: 0; right: 0; bottom: 18%; -unity-text-align: middle-center; color: white; font-size: 16px; text-shadow: 1px 1px 2px black; }
+.prompt { position: absolute; left: 0; right: 0; bottom: 18%; flex-direction: row; justify-content: center; align-items: center; }
+.key-row { flex-direction: row; align-items: center; flex-wrap: wrap; margin-top: 4px; }
+.key { background-color: rgb(238, 238, 230); color: rgb(30, 30, 30); font-size: 14px; -unity-font-style: bold; border-radius: 5px; border-bottom-width: 3px; border-bottom-color: rgb(150, 150, 140); padding: 2px 8px; margin: 0 6px 0 4px; }
+.key-text { color: white; font-size: 15px; margin-right: 10px; text-shadow: 1px 1px 2px black; }
 .toast { position: absolute; left: 0; right: 0; bottom: 10%; -unity-text-align: middle-center; color: rgb(255, 230, 150); font-size: 15px; text-shadow: 1px 1px 2px black; }
 .night { position: absolute; left: 0; right: 0; top: 16px; -unity-text-align: middle-center; color: rgb(180, 200, 255); font-size: 15px; text-shadow: 1px 1px 2px black; }
 .menu-overlay { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: rgba(0, 0, 0, 0.55); align-items: center; justify-content: center; }
@@ -19,12 +22,41 @@
 .menu-row Button { flex-grow: 1; margin: 4px 2px; }
 .vehicle { left: 16px; bottom: 16px; width: 240px; }
 .speed { font-size: 26px; }
-.jobs { right: 16px; top: 16px; width: 300px; }
-.jobs .label-small { white-space: normal; }
+.jobs { position: absolute; right: 16px; top: 16px; width: 270px; }
+.job-card { background-color: rgba(20, 20, 20, 0.65); border-radius: 8px; border-left-width: 4px; border-left-color: rgb(255, 200, 90); padding: 8px 12px; margin-bottom: 8px; }
+.job-step { color: rgb(255, 210, 110); font-size: 13px; }
 .phone { position: absolute; right: 60px; bottom: 170px; width: 400px; height: 760px; background-color: rgb(24, 26, 30); border-radius: 28px; border-width: 6px; border-color: rgb(8, 8, 10); padding: 14px; }
-.phone-bar { flex-direction: row; justify-content: space-between; }
-.phone-title { color: white; font-size: 22px; -unity-font-style: bold; margin: 8px 0; }
-.phone-list { flex-grow: 1; }
+.phone-bar { flex-shrink: 0; flex-direction: row; justify-content: space-between; }
+.phone-header { flex-shrink: 0; flex-direction: row; align-items: center; margin: 8px 0; }
+.phone-title { color: white; font-size: 22px; -unity-font-style: bold; }
+.phone-back { width: 40px; height: 34px; margin: 0 8px 0 0; font-size: 18px; color: white; background-color: rgb(44, 48, 54); border-width: 0; border-radius: 8px; }
+.phone-hint { flex-shrink: 0; color: rgb(150, 152, 158); font-size: 12px; -unity-text-align: middle-center; margin-top: 6px; }
+.phone-grid { flex-direction: row; flex-wrap: wrap; justify-content: space-between; }
+.phone-tile { width: 48%; height: 130px; margin: 0 0 12px 0; padding: 12px; border-width: 0; border-radius: 18px; align-items: flex-start; justify-content: flex-end; }
+.phone-tile:hover { opacity: 0.85; }
+.phone-tile .label-small { white-space: normal; }
+.tile-jobs { background-color: rgb(176, 112, 34); }
+.tile-bank { background-color: rgb(42, 118, 78); }
+.tile-vehicle { background-color: rgb(44, 92, 150); }
+.tile-property { background-color: rgb(120, 66, 128); }
+.phone-balance { color: white; font-size: 28px; -unity-font-style: bold; }
+.phone-row { flex-direction: row; justify-content: space-between; align-items: center; padding: 6px 4px; border-bottom-width: 1px; border-bottom-color: rgb(50, 54, 60); }
+.amount-in { color: rgb(120, 210, 130); }
+.amount-out { color: rgb(240, 120, 105); }
+.world-menu-overlay { position: absolute; left: 0; right: 0; top: 0; bottom: 0; align-items: center; justify-content: center; }
+.world-menu { background-color: rgba(28, 30, 34, 0.96); border-radius: 12px; padding: 20px; width: 440px; }
+.world-menu-info { color: rgb(220, 220, 210); font-size: 14px; white-space: normal; -unity-text-align: middle-center; margin-bottom: 8px; }
+.world-menu-option { flex-direction: row; justify-content: space-between; align-items: center; min-height: 54px; margin: 4px 0; padding: 6px 14px; background-color: rgb(48, 52, 60); border-width: 0; border-radius: 8px; }
+.world-menu-option:hover { background-color: rgb(52, 120, 70); }
+.world-menu-texts { align-items: flex-start; }
+.world-menu-price { color: rgb(255, 210, 110); font-size: 16px; -unity-font-style: bold; }
+.world-menu-close { height: 34px; margin: 10px 0 0 0; font-size: 14px; color: white; background-color: rgb(66, 66, 70); border-width: 0; border-radius: 8px; }
+.phone-list { flex-grow: 1; flex-shrink: 1; }
+.phone-list .unity-scroller--vertical { width: 8px; min-width: 8px; margin-left: 6px; border-width: 0; background-color: rgba(0, 0, 0, 0); }
+.phone-list .unity-scroller__low-button, .phone-list .unity-scroller__high-button { display: none; }
+.phone-list .unity-scroller--vertical .unity-slider { margin: 0; width: 8px; min-width: 8px; }
+.phone-list .unity-base-slider__tracker { background-color: rgba(0, 0, 0, 0); border-width: 0; }
+.phone-list .unity-base-slider__dragger { left: 0; width: 8px; border-width: 0; border-radius: 4px; background-color: rgb(90, 94, 102); }
 .phone-section { color: rgb(255, 210, 110); font-size: 15px; -unity-font-style: bold; margin-top: 8px; }
 .phone-card { background-color: rgb(44, 48, 54); border-radius: 10px; padding: 8px 10px; margin: 5px 0; }
 .phone-card .label-small { white-space: normal; }

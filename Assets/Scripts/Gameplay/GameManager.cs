@@ -24,8 +24,12 @@ namespace Gruenderzeit.Gameplay
         public GameSimulation Sim { get; private set; }
         public bool Paused { get; private set; }
         public bool PhoneOpen { get; private set; }
-        /// <summary>Menü oder Handy offen: Figur und Fahrzeug reagieren nicht auf Eingaben.</summary>
-        public bool InputBlocked => Paused || PhoneOpen;
+        /// <summary>Offenes Auswahlmenü an einem Ort der Welt, sonst null.</summary>
+        public WorldMenu Menu { get; private set; }
+        /// <summary>Menü offen: Figur und Fahrzeug reagieren nicht auf Eingaben. Das Handy blockiert nichts.</summary>
+        public bool InputBlocked => Paused || Menu != null;
+        /// <summary>Der Mauszeiger ist frei (Menü oder Handy), Klicks gehören der Oberfläche.</summary>
+        public bool CursorFree => InputBlocked || PhoneOpen;
 
         /// <summary>Kurze Meldungen für das HUD.</summary>
         public event Action<string> Message;
@@ -35,6 +39,7 @@ namespace Gruenderzeit.Gameplay
         public event Action SimulationReplaced;
         public event Action<bool> PausedChanged;
         public event Action<bool> PhoneChanged;
+        public event Action<WorldMenu> MenuChanged;
         /// <summary>Vor dem Speichern: Welt-Objekte schreiben ihre Position in den Spielstand.</summary>
         public event Action BeforeSave;
 
@@ -57,10 +62,15 @@ namespace Gruenderzeit.Gameplay
             {
                 if (kb.escapeKey.wasPressedThisFrame)
                 {
-                    if (PhoneOpen) SetPhoneOpen(false);
+                    if (Menu != null) CloseMenu();
+                    else if (PhoneOpen) SetPhoneOpen(false);
                     else SetPaused(!Paused);
                 }
-                if (kb.tabKey.wasPressedThisFrame && !Paused) SetPhoneOpen(!PhoneOpen);
+                if (kb.tabKey.wasPressedThisFrame && !Paused)
+                {
+                    if (Menu != null) CloseMenu();
+                    else SetPhoneOpen(!PhoneOpen);
+                }
                 if (kb.f5Key.wasPressedThisFrame) SaveGame();
                 if (kb.f9Key.wasPressedThisFrame) LoadGame();
             }
@@ -83,15 +93,32 @@ namespace Gruenderzeit.Gameplay
 
         public void SetPaused(bool paused)
         {
-            if (paused) SetPhoneOpen(false);
+            if (paused) { SetPhoneOpen(false); CloseMenu(); }
             Paused = paused;
             UpdateCursor();
             PausedChanged?.Invoke(paused);
         }
 
-        /// <summary>Das Handy hält die Zeit nicht an.</summary>
+        public void OpenMenu(WorldMenu menu)
+        {
+            SetPhoneOpen(false);
+            Menu = menu;
+            UpdateCursor();
+            MenuChanged?.Invoke(menu);
+        }
+
+        public void CloseMenu()
+        {
+            if (Menu == null) return;
+            Menu = null;
+            UpdateCursor();
+            MenuChanged?.Invoke(null);
+        }
+
+        /// <summary>Das Handy hält weder die Zeit noch die Spielfigur an.</summary>
         public void SetPhoneOpen(bool open)
         {
+            if (PhoneOpen == open) return;
             PhoneOpen = open;
             UpdateCursor();
             PhoneChanged?.Invoke(open);
@@ -99,12 +126,13 @@ namespace Gruenderzeit.Gameplay
 
         void UpdateCursor()
         {
-            Cursor.lockState = InputBlocked ? CursorLockMode.None : CursorLockMode.Locked;
-            Cursor.visible = InputBlocked;
+            Cursor.lockState = CursorFree ? CursorLockMode.None : CursorLockMode.Locked;
+            Cursor.visible = CursorFree;
         }
 
         void ReplaceSimulation(GameSimulation sim)
         {
+            CloseMenu();
             if (Sim != null) Sim.Notice -= Show;
             Sim = sim;
             Sim.Notice += Show;

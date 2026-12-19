@@ -38,6 +38,9 @@ namespace Gruenderzeit.Tests
 
             Game.Sim.State.Finance.Earn(1000000, "reason.job", "test", Game.Sim.State.Clock);
             Object.FindFirstObjectByType<SaleSign>().Interact(interactor);
+            Assert.IsTrue(Game.InputBlocked, "Kaufmenü nicht offen");
+            Game.Menu.Choose(0);
+            Assert.IsFalse(Game.InputBlocked);
             Assert.IsFalse(gate.activeSelf, "Tor bleibt zu");
             yield return null;
 
@@ -96,6 +99,7 @@ namespace Gruenderzeit.Tests
         [UnityTest]
         public IEnumerator AllUiText_UsesBakedFont_WithAllCharacters()
         {
+            Object.FindFirstObjectByType<ShopItemDisplay>().Interact(interactor); // Menü bleibt gebaut, auch wenn das Handy aufgeht
             Game.SetPhoneOpen(true);
             yield return null;
             yield return null;

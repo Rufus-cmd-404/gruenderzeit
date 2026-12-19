@@ -97,6 +97,14 @@ namespace Gruenderzeit.Simulation
         public double MaxSpeedKmh { get; set; }
         public double MaxReverseKmh { get; set; }
         public double CenterOfMassHeight { get; set; }
+        /// <summary>Seitenhaftung der Reifen (1 = etwa 1 g).</summary>
+        public double TireGrip { get; set; }
+        /// <summary>Die Lenkung begrenzt den Einschlag so, dass etwa diese Querbeschleunigung erreicht wird.</summary>
+        public double MaxLateralG { get; set; }
+        public double SpringNPerM { get; set; }
+        public double DamperNsPerM { get; set; }
+        /// <summary>Stabilisator je Achse: Kraft bei voll unterschiedlich eingefederten Rädern.</summary>
+        public double AntiRollN { get; set; }
         public double DamageThresholdKmh { get; set; }
         public double DamagePerKmh { get; set; }
         public long FullRepairCostCents { get; set; }

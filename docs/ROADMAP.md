@@ -247,6 +247,9 @@ M0 ist abgenommen und in `main`. M1 läuft auf dem Branch `m1-das-hq`. Testkette
 - Transporter fahren, Sprit, Unfallschaden, Tankstelle, Werkstatt
 - Aufträge über das Handy (Tab): Angebote, Fristen, Strafen, Kundenruf, Pakete tragen, ein- und ausladen, Leuchtsäulen und Auftragsanzeige
 
+- Fahrwerk nach Spielerfeedback vom 19.12.2026: Federung, Haftung, Stabilisatoren und tempoabhängiger Lenkeinschlag aus `vehicles.json`, Lenkrad dreht sich (`TransporterPostprocessor` löst es beim Import aus dem Modell)
+- Handy mit Startbildschirm und Apps (Aufträge, Bank, Fahrzeug, Immobilien). Es hält weder Zeit noch Figur an; umsehen mit gehaltener rechter Maustaste
+- Auswahlmenüs (`WorldMenu`) an Kiosk, Tankstelle, Werkstatt und Verkaufsschild. Neue Orte nutzen dasselbe Menü statt reiner Texthinweise
 - Halle kaufen (1.200 USD), putzen und renovieren (Material ca. 600 USD), danach Feldbett zum Schlafen; Werte in `properties.json`
 
 **Schrift:** UI-Text nutzt die vorgebackene Schrift `Assets/UI/Fonts/InterUI.asset` mit dem Textgenerator `standard`. Nicht auf dynamische Schrift oder `advanced` umstellen: dann fehlten oder verzerrten sich Zeichen in der EXE bei etwa jedem siebten Start. Neue Sonderzeichen in `FontBaker.cs` ergänzen und `InterUI.asset` löschen, dann `Tools/unity.sh setup`.

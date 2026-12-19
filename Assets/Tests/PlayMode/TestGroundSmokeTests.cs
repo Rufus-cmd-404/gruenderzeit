@@ -87,7 +87,12 @@ namespace Gruenderzeit.Tests
 
             StringAssert.Contains("Sandwich", interactor.Prompt);
             long before = GameManager.Instance.Sim.State.Finance.BalanceCents;
+            var game = GameManager.Instance;
             display.GetComponent<ShopItemDisplay>().Interact(interactor);
+            Assert.AreEqual(4, game.Menu.Options.Count);
+            Assert.AreEqual(before, game.Sim.State.Finance.BalanceCents, "Menü öffnen kostet nichts");
+            game.Menu.Choose(game.Menu.Options.FindIndex(o => o.Text == "Sandwich"));
+            Assert.IsNull(game.Menu);
             Assert.IsNotNull(interactor.Held);
             Assert.AreEqual(before - 450, GameManager.Instance.Sim.State.Finance.BalanceCents);
         }

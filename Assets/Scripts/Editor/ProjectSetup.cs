@@ -68,6 +68,12 @@ namespace Gruenderzeit.EditorTools
             phoneDoc.sortingOrder = 1;
             Set(phone.AddComponent<PhoneController>(), "styleSheet", AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Hud.uss"));
 
+            var worldMenu = new GameObject("WorldMenu");
+            var worldMenuDoc = worldMenu.AddComponent<UIDocument>();
+            worldMenuDoc.panelSettings = panel;
+            worldMenuDoc.sortingOrder = 2;
+            Set(worldMenu.AddComponent<WorldMenuController>(), "styleSheet", AssetDatabase.LoadAssetAtPath<StyleSheet>("Assets/UI/Hud.uss"));
+
             if (hud.GetComponent<UIDocument>().panelSettings == null) throw new System.InvalidOperationException("HUD ohne PanelSettings");
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
@@ -235,6 +241,9 @@ namespace Gruenderzeit.EditorTools
             Set(vc, "vehicleId", "van_1");
             SetArray(vc, "wheels", colliders);
             SetArray(vc, "wheelVisuals", visuals);
+            var steering = FindDeep(model.transform, "SteeringWheel");
+            if (steering == null) throw new System.InvalidOperationException("Lenkrad fehlt (siehe TransporterPostprocessor)");
+            Set(vc, "steeringWheel", steering);
             Set(vc, "driverSeat", seat);
             SetArray(vc, "exitPoints", new Object[] { exitLeft, exitRight });
         }

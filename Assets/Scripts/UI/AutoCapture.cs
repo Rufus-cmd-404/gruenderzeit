@@ -49,6 +49,27 @@ namespace Gruenderzeit.UI
             game.SetPhoneOpen(true);
             yield return new WaitForSeconds(0.5f);
             yield return Shot("phone");
+            var phone = FindFirstObjectByType<PhoneController>();
+            foreach (PhoneController.App app in System.Enum.GetValues(typeof(PhoneController.App)))
+            {
+                phone.OpenApp(app);
+                yield return new WaitForSeconds(0.3f);
+                yield return Shot("phone_" + app.ToString().ToLowerInvariant());
+            }
+            game.SetPhoneOpen(false);
+            FindFirstObjectByType<ShopItemDisplay>().Interact(player.GetComponentInChildren<Interactor>());
+            yield return new WaitForSeconds(0.3f);
+            yield return Shot("kiosk");
+            game.CloseMenu();
+            var van = FindFirstObjectByType<VehicleController>();
+            van.Enter(player);
+            yield return new WaitForSeconds(0.5f);
+            yield return Shot("cockpit");
+            van.SetTestInput(0.4f, 1f);
+            yield return new WaitForSeconds(1f);
+            yield return Shot("cockpit_right");
+            van.SetTestInput(0f, 0f);
+            van.Exit();
             game.SetPaused(true);
             yield return new WaitForSeconds(0.5f);
             yield return Shot("menu");

@@ -47,13 +47,14 @@ namespace Gruenderzeit.Simulation
             return CeilCents((Definition(v).TankLiters - v.FuelLiters) * Data.Balance.Fuel.PricePerLiterCents);
         }
 
-        /// <summary>Volltanken; reicht das Geld nicht, wird so viel getankt, wie bezahlt werden kann.</summary>
-        public ActionResult Refuel(string vehicleId)
+        /// <summary>Tanken bis maxLiters oder voll; reicht das Geld nicht, wird so viel getankt, wie bezahlt werden kann.</summary>
+        public ActionResult Refuel(string vehicleId, double maxLiters = double.MaxValue)
         {
             var v = Vehicle(vehicleId);
             long price = Data.Balance.Fuel.PricePerLiterCents;
             double liters = Definition(v).TankLiters - v.FuelLiters;
             if (liters < 0.5) return ActionResult.Fail("msg.tank_full");
+            liters = Math.Min(liters, maxLiters);
             double affordable = State.Finance.BalanceCents / (double)price;
             liters = Math.Min(liters, Math.Floor(affordable * 10) / 10);
             if (liters < 0.1) return ActionResult.Fail("msg.not_enough_money");

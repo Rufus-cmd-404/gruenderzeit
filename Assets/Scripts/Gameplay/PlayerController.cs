@@ -110,7 +110,9 @@ namespace Gruenderzeit.Gameplay
             var mouse = Mouse.current;
             if (kb == null || mouse == null) return;
 
-            Vector2 look = mouse.delta.ReadValue() * mouseSensitivity;
+            // Mit offenem Handy gehört die Maus der Oberfläche; umsehen mit gehaltener rechter Taste
+            bool canLook = !Game.CursorFree || mouse.rightButton.isPressed;
+            Vector2 look = canLook ? mouse.delta.ReadValue() * mouseSensitivity : Vector2.zero;
             if (InVehicle)
             {
                 seatYaw = Mathf.Clamp(seatYaw + look.x, -120f, 120f);

@@ -66,6 +66,15 @@ namespace Gruenderzeit.Tests
         }
 
         [Test]
+        public void Refuel_WithLimit_FillsOnlyThatMuch()
+        {
+            var sim = TestData.NewGame();
+            Assert.IsTrue(sim.Refuel(Van, 10).Success);
+            Assert.AreEqual(45, sim.Vehicle(Van).FuelLiters, 1e-9);
+            Assert.AreEqual(50000 - 10 * 130, sim.State.Finance.BalanceCents);
+        }
+
+        [Test]
         public void Refuel_LowMoney_FillsPartially()
         {
             var sim = TestData.NewGame();

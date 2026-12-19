@@ -101,17 +101,22 @@ namespace Gruenderzeit.Tests
         }
 
         [UnityTest]
-        public IEnumerator Phone_ShowsOffers_AndBlocksInput()
+        public IEnumerator Phone_ShowsOffers_WithoutBlockingInput()
         {
             var root = Object.FindFirstObjectByType<PhoneController>().GetComponent<UIDocument>().rootVisualElement;
             var phone = root.Q(className: "phone");
             Assert.AreEqual(DisplayStyle.None, phone.style.display.value);
 
             Game.SetPhoneOpen(true);
+            Object.FindFirstObjectByType<PhoneController>().OpenApp(PhoneController.App.Jobs);
             yield return null;
             yield return null;
             Assert.AreEqual(DisplayStyle.Flex, phone.style.display.value);
-            Assert.IsTrue(Game.InputBlocked);
+            Assert.IsFalse(Game.InputBlocked, "Handy darf Figur und Fahrzeug nicht anhalten");
+            Assert.IsTrue(Game.CursorFree);
+            double minute = Game.Sim.State.Clock.MinuteOfDay;
+            yield return new WaitForSeconds(0.3f);
+            Assert.Greater(Game.Sim.State.Clock.MinuteOfDay, minute, "Zeit steht bei offenem Handy");
             Assert.AreEqual(5, root.Query(className: "phone-card").ToList().Count);
             Assert.Greater(phone.worldBound.height, 300f, "Handy wird nicht dargestellt");
 
@@ -123,6 +128,24 @@ namespace Gruenderzeit.Tests
             Assert.IsFalse(Game.PhoneOpen, "Pausemenü schließt das Handy");
             Game.SetPaused(false);
             Assert.IsFalse(Game.InputBlocked);
+        }
+
+        [UnityTest]
+        public IEnumerator Phone_EveryApp_ShowsContent()
+        {
+            Game.Sim.State.Finance.Earn(100, "reason.job", "test", Game.Sim.State.Clock);
+            var phone = Object.FindFirstObjectByType<PhoneController>();
+            var root = phone.GetComponent<UIDocument>().rootVisualElement;
+            Game.SetPhoneOpen(true);
+            yield return null;
+            Assert.AreEqual(4, root.Query(className: "phone-tile").ToList().Count);
+            foreach (PhoneController.App app in System.Enum.GetValues(typeof(PhoneController.App)))
+            {
+                phone.OpenApp(app);
+                yield return null;
+                yield return null;
+                Assert.Greater(root.Q(className: "phone-list").Query<Label>().ToList().Count, 1, app.ToString());
+            }
         }
     }
 }
