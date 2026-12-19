@@ -69,7 +69,21 @@ namespace Gruenderzeit.UI
             yield return new WaitForSeconds(1f);
             yield return Shot("cockpit_right");
             van.SetTestInput(0f, 0f);
+            foreach (int minute in new[] { 750, 1150, 1290 })
+            {
+                game.Sim.State.Clock.MinuteOfDay = minute;
+                yield return new WaitForSeconds(0.3f);
+                yield return Shot("drive_" + minute);
+            }
+            yield return new WaitForSeconds(0.5f);
             van.Exit();
+            player.Teleport(new Vector3(6f, 0.1f, -2f), 235f);
+            foreach (int minute in new[] { 600, 1150, 1290 })
+            {
+                game.Sim.State.Clock.MinuteOfDay = minute;
+                yield return new WaitForSeconds(0.3f);
+                yield return Shot("street_" + minute);
+            }
             game.SetPaused(true);
             yield return new WaitForSeconds(0.5f);
             yield return Shot("menu");

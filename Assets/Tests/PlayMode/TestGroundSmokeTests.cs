@@ -74,6 +74,21 @@ namespace Gruenderzeit.Tests
         }
 
         [UnityTest]
+        public IEnumerator StreetLamps_OnlyAtNight()
+        {
+            var clock = GameManager.Instance.Sim.State.Clock;
+            var lamp = GameObject.Find("LampLight").GetComponent<Light>();
+            foreach (var (minute, on) in new[] { (360, false), (720, false), (1080, false), (1290, true), (360, false) })
+            {
+                clock.MinuteOfDay = minute;
+                yield return null;
+                yield return null;
+                Assert.AreEqual(on, lamp.enabled, "Laterne um Minute " + minute);
+                Assert.AreEqual(on, DayCycle.IsDark);
+            }
+        }
+
+        [UnityTest]
         public IEnumerator Kiosk_AimShowsPrompt_AndBuyPutsItemInHand()
         {
             var interactor = Object.FindFirstObjectByType<Interactor>();
@@ -85,7 +100,7 @@ namespace Gruenderzeit.Tests
             interactor.transform.LookAt(display.transform.position);
             yield return null;
 
-            StringAssert.Contains("Sandwich", interactor.Prompt);
+            StringAssert.Contains("Kiosk", interactor.Prompt);
             long before = GameManager.Instance.Sim.State.Finance.BalanceCents;
             var game = GameManager.Instance;
             display.GetComponent<ShopItemDisplay>().Interact(interactor);

@@ -23,6 +23,7 @@ namespace Gruenderzeit.Gameplay
         [SerializeField] WheelCollider[] wheels = new WheelCollider[4]; // FL, FR, RL, RR
         [SerializeField] Transform[] wheelVisuals = new Transform[4];
         [SerializeField] Transform steeringWheel;
+        [SerializeField] Light[] headlights = new Light[0];
         [SerializeField] Transform driverSeat;
         [SerializeField] Transform[] exitPoints;
         [SerializeField] float cargoDoorZ = -1.2f;
@@ -256,6 +257,7 @@ namespace Gruenderzeit.Gameplay
                 var player = FindFirstObjectByType<PlayerController>();
                 Enter(player);
             }
+            foreach (var l in headlights) l.enabled = Occupied && DayCycle.IsDark;
             var kb = Keyboard.current;
             if (Driven == this && !Game.InputBlocked && kb != null && kb.fKey.wasPressedThisFrame) Exit();
         }

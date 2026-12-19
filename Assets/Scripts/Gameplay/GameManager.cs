@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using Gruenderzeit.Simulation;
 using UnityEngine;
@@ -79,9 +80,16 @@ namespace Gruenderzeit.Gameplay
 
         public string T(string key, params object[] args) => Data.Texts.Get(key, args);
 
+        /// <summary>Erfolge, die HUD, Geldbörse oder Welt schon zeigen. Sie bekommen nur ihr Geräusch, keinen Text.</summary>
+        static readonly HashSet<string> Quiet = new HashSet<string>
+        {
+            "msg.bought", "msg.consumed", "msg.refueled", "msg.repaired", "msg.job_accepted",
+            "msg.parcel_taken", "msg.parcel_loaded", "msg.parcel_unloaded", "msg.parcel_delivered",
+        };
+
         public void Show(ActionResult r)
         {
-            Show(Sim.Text(r));
+            if (!r.Success || !Quiet.Contains(r.MessageKey)) Show(Sim.Text(r));
             ActionDone?.Invoke(r);
         }
 

@@ -252,6 +252,10 @@ M0 ist abgenommen und in `main`. M1 läuft auf dem Branch `m1-das-hq`. Testkette
 - Auswahlmenüs (`WorldMenu`) an Kiosk, Tankstelle, Werkstatt und Verkaufsschild. Neue Orte nutzen dasselbe Menü statt reiner Texthinweise
 - Halle kaufen (1.200 USD), putzen und renovieren (Material ca. 600 USD), danach Feldbett zum Schlafen; Werte in `properties.json`
 
+**UI-Stil (Vorgabe vom 19.12.2026):** Symbol oder Zahl vor Text, keine Sätze im HUD. Farben, Abstände und Klassen stehen oben in `Assets/UI/Hud.uss`, Bausteine in `Ui.cs`, Symbole in `Icon.cs` (in Texten als `:food:`, Tasten als `[E]`). Erfolge, die man ohnehin sieht, bekommen nur ein Geräusch (`GameManager.Quiet`). Bedienhinweise verschwinden nach fünf Malen (`Hints`).
+
+**Licht:** `DayCycle` steuert Sonne, Himmel, Laternen und Scheinwerfer nach der Spieluhr. Neue Nachtlampen dort anmelden (`ProjectSetup.BuildDayCycle`).
+
 **Schrift:** UI-Text nutzt die vorgebackene Schrift `Assets/UI/Fonts/InterUI.asset` mit dem Textgenerator `standard`. Nicht auf dynamische Schrift oder `advanced` umstellen: dann fehlten oder verzerrten sich Zeichen in der EXE bei etwa jedem siebten Start. Neue Sonderzeichen in `FontBaker.cs` ergänzen und `InterUI.asset` löschen, dann `Tools/unity.sh setup`.
 
 **EXE prüfen:** `Gruenderzeit.exe -autoshot <Ordner> [-autohall] [-shots "name:x,z,yaw;..."]` speichert Screenshots samt UI und beendet sich.

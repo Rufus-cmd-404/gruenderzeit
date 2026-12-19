@@ -22,7 +22,7 @@ namespace Gruenderzeit.EditorTools
         /// <summary>Graubox-Materialien, die eine Textur bekommen: Textur, Kachelgröße in m, Farbton.</summary>
         static readonly Dictionary<string, (string tex, float tile, Color tint)> Textured = new Dictionary<string, (string, float, Color)>
         {
-            ["Grass"] = ("Grass", 2.2f, new Color(0.95f, 0.88f, 0.86f)),
+            ["Grass"] = ("Grass", 2.2f, new Color(0.86f, 0.95f, 0.8f)),
             ["Asphalt"] = ("Asphalt", 3f, new Color(0.95f, 0.92f, 0.88f)),
             ["Pavement"] = ("Cobble", 2f, new Color(0.95f, 0.95f, 0.97f)),
             ["Concrete"] = ("Concrete", 3f, new Color(0.72f, 0.71f, 0.69f)),
@@ -70,8 +70,8 @@ namespace Gruenderzeit.EditorTools
             mat.SetFloat("_Smoothness", 0.08f);
             mat.SetColor("_BaseColor", tint);
             if (tex != "Grass") return;
-            mat.SetColor("_PatchColor", new Color(1.3f, 1.12f, 0.9f));
-            mat.SetFloat("_PatchAmount", 0.55f);
+            mat.SetColor("_PatchColor", new Color(1.12f, 1.06f, 0.88f));
+            mat.SetFloat("_PatchAmount", 0.3f);
         }
 
         static Material TexturedMat(string name, string tex, float tile, Color tint)
@@ -288,10 +288,10 @@ namespace Gruenderzeit.EditorTools
 
             var sky = LoadOrCreate(CityMaterialDir + "/Sky.mat", "Skybox/Procedural");
             sky.SetFloat("_SunSize", 0.03f);
-            sky.SetFloat("_AtmosphereThickness", 0.62f);
-            sky.SetColor("_SkyTint", new Color(0.58f, 0.56f, 0.52f));
+            sky.SetFloat("_AtmosphereThickness", 0.75f);
+            sky.SetColor("_SkyTint", new Color(0.52f, 0.5f, 0.46f));
             sky.SetColor("_GroundColor", new Color(0.62f, 0.64f, 0.66f));
-            sky.SetFloat("_Exposure", 2f);
+            sky.SetFloat("_Exposure", 2.3f);
             RenderSettings.skybox = sky;
             RenderSettings.ambientMode = AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = new Color(0.84f, 0.9f, 1f);
@@ -313,8 +313,8 @@ namespace Gruenderzeit.EditorTools
             bloom.threshold.value = 1.1f;
             var grade = AddEffect<ColorAdjustments>(profile);
             grade.postExposure.value = 0.1f;
-            grade.contrast.value = 8f;
-            grade.saturation.value = -6f;
+            grade.contrast.value = 12f;
+            grade.saturation.value = 6f;
             AddEffect<Vignette>(profile).intensity.value = 0.2f;
             EditorUtility.SetDirty(profile);
             AssetDatabase.SaveAssets();
@@ -322,6 +322,8 @@ namespace Gruenderzeit.EditorTools
             var volume = new GameObject("Look").AddComponent<Volume>();
             volume.isGlobal = true;
             volume.sharedProfile = profile;
+
+            BuildDayCycle(sun);
 
             var data = cam.GetUniversalAdditionalCameraData();
             data.renderPostProcessing = true;
@@ -332,6 +334,37 @@ namespace Gruenderzeit.EditorTools
             rp.shadowDistance = 110f;
             rp.mainLightShadowmapResolution = 4096;
             EditorUtility.SetDirty(rp);
+        }
+
+        /// <summary>Laternen und Hauslampe hängen an der Uhr.</summary>
+        static void BuildDayCycle(Light sun)
+        {
+            var lamps = new List<Light>();
+            var bulbs = new List<Renderer>();
+            foreach (Transform child in GameObject.Find("Street").transform)
+            {
+                if (child.name != "Street_Light_A_05") continue;
+                foreach (var old in child.GetComponentsInChildren<Light>()) old.gameObject.SetActive(false); // Licht des Pakets ist viel zu schwach
+                var own = child.GetComponentsInChildren<Renderer>().Where(r => r.sharedMaterials.Length == 1 && r.sharedMaterial != null && r.sharedMaterial.name == "Light").ToArray();
+                if (own.Length == 0) continue;
+                bulbs.AddRange(own);
+                var light = new GameObject("LampLight").AddComponent<Light>();
+                light.transform.SetPositionAndRotation(own[0].bounds.center + Vector3.down * 0.15f, Quaternion.Euler(90f, 0f, 0f));
+                light.transform.SetParent(child, true);
+                light.type = LightType.Spot;
+                light.range = 26f;
+                light.spotAngle = 140f;
+                light.innerSpotAngle = 60f;
+                light.intensity = 160f;
+                light.shadows = LightShadows.None;
+                lamps.Add(light);
+            }
+            if (lamps.Count == 0 || bulbs.Count == 0) throw new System.InvalidOperationException("Laternen ohne Licht oder Leuchtmittel");
+            foreach (var l in lamps) l.color = new Color(1f, 0.84f, 0.62f);
+            lamps.Add(GameObject.Find("MotherHouse").GetComponentInChildren<Light>());
+            new GameObject("DayCycle").AddComponent<DayCycle>()
+                .EditorSetup(sun, lamps.ToArray(), bulbs.ToArray(), PlainMat("LampOff", new Color(0.72f, 0.73f, 0.72f), 0.5f));
+            Debug.Log($"[Gruenderzeit] Testszene: {lamps.Count} Lampen an der Uhr");
         }
 
         static T AddEffect<T>(VolumeProfile profile) where T : VolumeComponent

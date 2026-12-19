@@ -244,6 +244,23 @@ namespace Gruenderzeit.EditorTools
             var steering = FindDeep(model.transform, "SteeringWheel");
             if (steering == null) throw new System.InvalidOperationException("Lenkrad fehlt (siehe TransporterPostprocessor)");
             Set(vc, "steeringWheel", steering);
+            var headlights = new Object[2];
+            for (int i = 0; i < 2; i++)
+            {
+                var light = new GameObject("Headlight").AddComponent<Light>();
+                light.transform.SetParent(root, false);
+                light.transform.localPosition = new Vector3(i == 0 ? -0.62f : 0.62f, 0.75f, localCenter.z + bounds.size.z / 2f + 0.05f);
+                light.transform.localRotation = Quaternion.Euler(5f, 0f, 0f);
+                light.type = LightType.Spot;
+                light.range = 45f;
+                light.spotAngle = 62f;
+                light.innerSpotAngle = 25f;
+                light.intensity = 60f;
+                light.color = new Color(1f, 0.95f, 0.84f);
+                light.enabled = false;
+                headlights[i] = light;
+            }
+            SetArray(vc, "headlights", headlights);
             Set(vc, "driverSeat", seat);
             SetArray(vc, "exitPoints", new Object[] { exitLeft, exitRight });
         }

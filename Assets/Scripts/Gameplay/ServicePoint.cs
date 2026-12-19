@@ -27,7 +27,7 @@ namespace Gruenderzeit.Gameplay
         public string GetPrompt(Interactor i)
         {
             return kind == Kind.FuelPump
-                ? Game.T("prompt.refuel", Simulation.Format.Money(Game.Data.Balance.Fuel.PricePerLiterCents), Game.T("currency"))
+                ? Game.T("prompt.refuel")
                 : Game.T("prompt.repair");
         }
 
@@ -80,7 +80,6 @@ namespace Gruenderzeit.Gameplay
             menu.Options.Add(new WorldMenu.Option
             {
                 Text = Game.T("shop.repair"),
-                Detail = Game.T("shop.repair_detail"),
                 Price = Money(cost),
                 Enabled = () => state.Condition < 0.99 && Game.Sim.State.Finance.CanAfford(cost),
                 Run = () => Game.Show(Game.Sim.Repair(id)),

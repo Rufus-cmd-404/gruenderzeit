@@ -9,13 +9,12 @@ namespace Gruenderzeit.Gameplay
 
         GameManager Game => GameManager.Instance;
 
-        public string GetPrompt(Interactor i) => Game.T("prompt.buy", Game.T("property." + propertyId),
-            Simulation.Format.Money(Game.Data.Properties.Find(propertyId).PriceCents) + " " + Game.T("currency"));
+        public string GetPrompt(Interactor i) => Game.T("prompt.property", Game.T("property." + propertyId));
 
         public void Interact(Interactor i)
         {
             long price = Game.Data.Properties.Find(propertyId).PriceCents;
-            var menu = new WorldMenu { Title = Game.T("property." + propertyId), Info = () => Game.T("property_info." + propertyId) };
+            var menu = new WorldMenu { Title = Game.T("property." + propertyId) };
             menu.Options.Add(new WorldMenu.Option
             {
                 Text = Game.T("shop.property"),

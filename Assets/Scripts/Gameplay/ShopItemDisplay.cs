@@ -10,11 +10,7 @@ namespace Gruenderzeit.Gameplay
 
         GameManager Game => GameManager.Instance;
 
-        public string GetPrompt(Interactor i)
-        {
-            var item = Game.Data.Items.Find(itemId);
-            return item == null ? null : Game.T("prompt.buy", Game.Sim.ItemName(itemId), Simulation.Format.Money(item.PriceCents) + " " + Game.T("currency"));
-        }
+        public string GetPrompt(Interactor i) => Game.T("prompt.shop");
 
         public string ItemId => itemId;
 
@@ -37,18 +33,18 @@ namespace Gruenderzeit.Gameplay
             Game.OpenMenu(menu);
         }
 
-        /// <summary>Wirkung als "Hunger +15, Durst -5".</summary>
+        /// <summary>Wirkung als Symbole mit Zahl, z. B. ":food: +15 :water: -5".</summary>
         string Effects(Simulation.ItemDefinition item)
         {
             var parts = new System.Collections.Generic.List<string>();
-            void Part(string key, double value)
+            void Part(string icon, double value)
             {
-                if (value != 0) parts.Add(Game.T("shop.effect", Game.T(key), (value > 0 ? "+" : "") + value));
+                if (value != 0) parts.Add($":{icon}: {(value > 0 ? "+" : "")}{value}");
             }
-            Part("hud.hunger", item.Hunger);
-            Part("hud.thirst", item.Thirst);
-            Part("hud.energy", item.Energy);
-            return string.Join(", ", parts);
+            Part("food", item.Hunger);
+            Part("water", item.Thirst);
+            Part("energy", item.Energy);
+            return string.Join(" ", parts);
         }
 
         public void Buy(Interactor i)

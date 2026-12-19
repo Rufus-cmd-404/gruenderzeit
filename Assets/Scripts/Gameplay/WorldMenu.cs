@@ -9,6 +9,7 @@ namespace Gruenderzeit.Gameplay
         public sealed class Option
         {
             public string Text;
+            /// <summary>Darf Symbole enthalten, z. B. ":food: +35".</summary>
             public string Detail;
             public string Price;
             public Func<bool> Enabled = () => true;

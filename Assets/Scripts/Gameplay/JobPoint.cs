@@ -50,7 +50,7 @@ namespace Gruenderzeit.Gameplay
             }
             var pickup = Game.Sim.JobToPickUpAt(locationId);
             return pickup == null
-                ? Game.Sim.LocationName(locationId)
+                ? null // Name steht auf dem Schild
                 : Game.T("prompt.take_parcel", pickup.AtPickup, Game.Sim.LocationName(pickup.ToId));
         }
 

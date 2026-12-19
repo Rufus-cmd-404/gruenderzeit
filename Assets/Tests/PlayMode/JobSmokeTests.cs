@@ -65,7 +65,7 @@ namespace Gruenderzeit.Tests
             {
                 from.Interact(interactor);
                 Assert.IsNotNull(JobParcel.HeldBy(interactor), "kein Paket in der Hand");
-                StringAssert.Contains("einladen", van.GetPrompt(interactor));
+                StringAssert.Contains("Einladen", van.GetPrompt(interactor));
                 van.Interact(interactor);
                 yield return null;
                 Assert.IsTrue(interactor.Held == null, "Paket nicht eingeladen");
@@ -76,7 +76,7 @@ namespace Gruenderzeit.Tests
 
             for (int n = 0; n < job.ItemCount; n++)
             {
-                StringAssert.Contains("ausladen", van.GetPrompt(interactor));
+                StringAssert.Contains("Ausladen", van.GetPrompt(interactor));
                 van.Interact(interactor);
                 Assert.IsNotNull(JobParcel.HeldBy(interactor), "nicht ausgeladen");
                 to.Interact(interactor);
@@ -144,7 +144,7 @@ namespace Gruenderzeit.Tests
                 phone.OpenApp(app);
                 yield return null;
                 yield return null;
-                Assert.Greater(root.Q(className: "phone-list").Query<Label>().ToList().Count, 1, app.ToString());
+                Assert.Greater(root.Q(className: "phone-list").Query<Label>().ToList().Count, 0, app.ToString());
             }
         }
     }

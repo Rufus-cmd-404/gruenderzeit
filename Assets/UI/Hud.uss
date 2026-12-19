@@ -1,71 +1,140 @@
+/* Stilvorgabe für alle Oberflächen. Neue Elemente nutzen diese Farben, Abstände und Klassen. */
+:root {
+    --surface: rgb(27, 30, 36);
+    --raised: rgb(41, 46, 55);
+    --hover: rgb(54, 60, 71);
+    --text: rgb(243, 242, 236);
+    --muted: rgb(158, 164, 174);
+    --accent: rgb(245, 183, 66);
+    --accent-dark: rgb(38, 28, 10);
+    --good: rgb(124, 208, 130);
+    --bad: rgb(238, 108, 92);
+    --radius: 12px;
+}
+
+/* ---------- Bausteine ---------- */
+.icon { width: 18px; height: 18px; flex-shrink: 0; color: var(--text); }
+.icon-inline { width: 18px; height: 18px; margin-right: 4px; color: var(--accent); }
+.title { color: var(--text); font-size: 22px; -unity-font-style: bold; flex-grow: 1; }
+.section { color: var(--muted); font-size: 14px; margin-top: 14px; }
+.muted { color: var(--muted); font-size: 15px; }
+.amount-in { color: var(--good); }
+.amount-out { color: var(--bad); }
+
+.btn { height: 42px; margin: 8px 0 0 0; padding: 0 14px; font-size: 16px; -unity-font-style: bold; color: var(--text); background-color: var(--raised); border-width: 0; border-radius: 10px; }
+.btn:hover { background-color: var(--hover); }
+.btn-main { color: var(--accent-dark); background-color: var(--accent); }
+.btn-main:hover { background-color: rgb(255, 201, 98); }
+.btn-icon { width: 38px; height: 38px; margin: 0; padding: 0; flex-shrink: 0; align-items: center; justify-content: center; }
+
+.rich { flex-direction: row; align-items: center; }
+.rich-text { color: var(--text); font-size: 17px; -unity-font-style: bold; margin-right: 14px; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); }
+.key { min-width: 28px; color: rgb(30, 32, 36); background-color: var(--text); font-size: 15px; -unity-font-style: bold; -unity-text-align: middle-center; border-radius: 6px; padding: 3px 8px; margin: 0 8px 0 0; }
+
+.chips { flex-direction: row; flex-wrap: wrap; align-items: center; margin-top: 6px; }
+.chip { flex-direction: row; align-items: center; margin-right: 14px; }
+.chip .icon { width: 16px; height: 16px; color: var(--muted); }
+.chip-text { color: var(--text); font-size: 15px; margin-left: 2px; }
+.chip-text.amount-out { color: var(--bad); }
+
+.bar-row { flex-direction: row; align-items: center; margin-top: 10px; }
+.bar-row .icon { margin-right: 10px; color: var(--muted); }
+.bar { flex-grow: 1; height: 8px; background-color: rgba(255, 255, 255, 0.14); border-radius: 4px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 4px; }
+
+.card { background-color: var(--raised); border-radius: var(--radius); padding: 12px 14px; margin: 0 0 10px 0; }
+.card-active { border-left-width: 4px; border-left-color: var(--accent); }
+.card-top { flex-direction: row; justify-content: space-between; align-items: center; }
+.card-name { color: var(--text); font-size: 17px; -unity-font-style: bold; }
+.pay { color: var(--accent); font-size: 20px; -unity-font-style: bold; }
+
+.overlay { position: absolute; left: 0; right: 0; top: 0; bottom: 0; align-items: center; justify-content: center; }
+.overlay-dark { background-color: rgba(8, 10, 14, 0.6); }
+.dialog { width: 520px; padding: 20px; background-color: var(--surface); border-radius: 18px; }
+.dialog-header { flex-direction: row; align-items: center; margin-bottom: 6px; }
+.dialog-info { margin: 4px 0; }
+.option { height: 56px; flex-direction: row; align-items: center; padding: 0 16px; }
+.option-name { color: var(--text); font-size: 17px; -unity-font-style: bold; width: 140px; -unity-text-align: middle-left; }
+.option-detail { flex-grow: 1; }
+.option-detail .rich-text { font-size: 15px; margin-right: 10px; text-shadow: 0 0 0 rgba(0, 0, 0, 0); }
+.option-price { color: var(--accent); font-size: 17px; -unity-font-style: bold; -unity-text-align: middle-right; }
+.menu { width: 320px; }
+.menu-row { flex-direction: row; justify-content: space-between; }
+.menu-row .btn { width: 32%; padding: 0; font-size: 15px; }
+.menu-quit { margin-top: 22px; color: var(--muted); }
+
+/* ---------- HUD ---------- */
 .hud-root { flex-grow: 1; }
-.panel { position: absolute; background-color: rgba(20, 20, 20, 0.6); border-radius: 6px; padding: 8px 12px; }
-.status { left: 16px; top: 16px; width: 220px; }
-.label { color: rgb(240, 240, 230); font-size: 16px; -unity-font-style: bold; }
-.label-small { color: rgb(220, 220, 210); font-size: 13px; }
-.need-row { flex-direction: row; align-items: center; margin-top: 4px; }
-.need-name { width: 70px; color: rgb(220, 220, 210); font-size: 13px; }
-.need-bar { flex-grow: 1; height: 10px; background-color: rgba(255, 255, 255, 0.15); border-radius: 3px; }
-.need-fill { height: 100%; border-radius: 3px; }
+.status { position: absolute; left: 28px; top: 22px; }
+.clock { flex-direction: row; align-items: flex-end; }
+.clock-time { color: var(--text); font-size: 34px; -unity-font-style: bold; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7); }
+.clock-day { color: var(--text); font-size: 15px; margin: 0 0 6px 6px; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); }
+.gauges { flex-direction: row; margin-top: 8px; }
+.gauge { width: 46px; height: 46px; margin-right: 10px; align-items: center; justify-content: center; }
+.gauge .icon { width: 20px; height: 20px; }
+.vehicle { position: absolute; left: 28px; bottom: 24px; }
+.speed-row { flex-direction: row; align-items: flex-end; }
+.speed { color: var(--text); font-size: 54px; -unity-font-style: bold; text-shadow: 0 1px 5px rgba(0, 0, 0, 0.7); }
+.speed-unit { color: var(--text); font-size: 16px; margin: 0 0 12px 4px; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); }
+.vehicle .rich { margin-top: 12px; }
 .crosshair { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin-left: -3px; margin-top: -3px; border-radius: 3px; background-color: rgba(255, 255, 255, 0.85); }
-.prompt { position: absolute; left: 0; right: 0; bottom: 18%; flex-direction: row; justify-content: center; align-items: center; }
-.key-row { flex-direction: row; align-items: center; flex-wrap: wrap; margin-top: 4px; }
-.key { background-color: rgb(238, 238, 230); color: rgb(30, 30, 30); font-size: 14px; -unity-font-style: bold; border-radius: 5px; border-bottom-width: 3px; border-bottom-color: rgb(150, 150, 140); padding: 2px 8px; margin: 0 6px 0 4px; }
-.key-text { color: white; font-size: 15px; margin-right: 10px; text-shadow: 1px 1px 2px black; }
-.toast { position: absolute; left: 0; right: 0; bottom: 10%; -unity-text-align: middle-center; color: rgb(255, 230, 150); font-size: 15px; text-shadow: 1px 1px 2px black; }
-.night { position: absolute; left: 0; right: 0; top: 16px; -unity-text-align: middle-center; color: rgb(180, 200, 255); font-size: 15px; text-shadow: 1px 1px 2px black; }
-.menu-overlay { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: rgba(0, 0, 0, 0.55); align-items: center; justify-content: center; }
-.menu { background-color: rgb(35, 35, 35); border-radius: 8px; padding: 20px; width: 320px; }
-.menu-title { color: white; font-size: 22px; -unity-font-style: bold; margin-bottom: 12px; -unity-text-align: middle-center; }
-.menu Button { height: 34px; font-size: 15px; margin: 4px 0; }
-.menu-row { flex-direction: row; }
-.menu-row Button { flex-grow: 1; margin: 4px 2px; }
-.vehicle { left: 16px; bottom: 16px; width: 240px; }
-.speed { font-size: 26px; }
-.jobs { position: absolute; right: 16px; top: 16px; width: 270px; }
-.job-card { background-color: rgba(20, 20, 20, 0.65); border-radius: 8px; border-left-width: 4px; border-left-color: rgb(255, 200, 90); padding: 8px 12px; margin-bottom: 8px; }
-.job-step { color: rgb(255, 210, 110); font-size: 13px; }
-.phone { position: absolute; right: 60px; bottom: 170px; width: 400px; height: 760px; background-color: rgb(24, 26, 30); border-radius: 28px; border-width: 6px; border-color: rgb(8, 8, 10); padding: 14px; }
-.phone-bar { flex-shrink: 0; flex-direction: row; justify-content: space-between; }
-.phone-header { flex-shrink: 0; flex-direction: row; align-items: center; margin: 8px 0; }
-.phone-title { color: white; font-size: 22px; -unity-font-style: bold; }
-.phone-back { width: 40px; height: 34px; margin: 0 8px 0 0; font-size: 18px; color: white; background-color: rgb(44, 48, 54); border-width: 0; border-radius: 8px; }
-.phone-hint { flex-shrink: 0; color: rgb(150, 152, 158); font-size: 12px; -unity-text-align: middle-center; margin-top: 6px; }
-.phone-grid { flex-direction: row; flex-wrap: wrap; justify-content: space-between; }
-.phone-tile { width: 48%; height: 130px; margin: 0 0 12px 0; padding: 12px; border-width: 0; border-radius: 18px; align-items: flex-start; justify-content: flex-end; }
-.phone-tile:hover { opacity: 0.85; }
-.phone-tile .label-small { white-space: normal; }
-.tile-jobs { background-color: rgb(176, 112, 34); }
-.tile-bank { background-color: rgb(42, 118, 78); }
-.tile-vehicle { background-color: rgb(44, 92, 150); }
-.tile-property { background-color: rgb(120, 66, 128); }
-.phone-balance { color: white; font-size: 28px; -unity-font-style: bold; }
-.phone-row { flex-direction: row; justify-content: space-between; align-items: center; padding: 6px 4px; border-bottom-width: 1px; border-bottom-color: rgb(50, 54, 60); }
-.amount-in { color: rgb(120, 210, 130); }
-.amount-out { color: rgb(240, 120, 105); }
-.world-menu-overlay { position: absolute; left: 0; right: 0; top: 0; bottom: 0; align-items: center; justify-content: center; }
-.world-menu { background-color: rgba(28, 30, 34, 0.96); border-radius: 12px; padding: 20px; width: 440px; }
-.world-menu-info { color: rgb(220, 220, 210); font-size: 14px; white-space: normal; -unity-text-align: middle-center; margin-bottom: 8px; }
-.world-menu-option { flex-direction: row; justify-content: space-between; align-items: center; min-height: 54px; margin: 4px 0; padding: 6px 14px; background-color: rgb(48, 52, 60); border-width: 0; border-radius: 8px; }
-.world-menu-option:hover { background-color: rgb(52, 120, 70); }
-.world-menu-texts { align-items: flex-start; }
-.world-menu-price { color: rgb(255, 210, 110); font-size: 16px; -unity-font-style: bold; }
-.world-menu-close { height: 34px; margin: 10px 0 0 0; font-size: 14px; color: white; background-color: rgb(66, 66, 70); border-width: 0; border-radius: 8px; }
+.prompt { position: absolute; left: 0; right: 0; top: 57%; justify-content: center; }
+.phone-tip { position: absolute; right: 28px; top: 26px; }
+.toast-row { position: absolute; left: 0; right: 0; top: 26px; align-items: center; }
+.toast { color: var(--text); font-size: 17px; -unity-font-style: bold; background-color: rgba(27, 30, 36, 0.88); border-radius: 18px; padding: 8px 18px; }
+.night { position: absolute; left: 0; right: 0; top: 78px; justify-content: center; }
+.jobs { position: absolute; right: 28px; top: 24px; align-items: flex-end; }
+.job { flex-direction: row; align-items: center; min-width: 250px; padding: 10px 16px 10px 12px; margin-bottom: 8px; background-color: rgba(27, 30, 36, 0.78); border-radius: var(--radius); }
+.job-icon { width: 28px; height: 28px; margin-right: 12px; color: var(--accent); }
+.job-name { color: var(--text); font-size: 17px; -unity-font-style: bold; }
+.job .chips { margin-top: 2px; }
+.job-distance { color: var(--accent); font-size: 15px; -unity-font-style: bold; margin-right: 14px; }
+.job-bars { flex-grow: 1; }
+.job-bars .bar-row { margin: 4px 0; }
+
+.wallet { position: absolute; right: 36px; bottom: -14px; width: 290px; height: 118px; rotate: -2deg; }
+.note { position: absolute; left: 14px; right: 18px; top: 0; height: 100px; background-color: rgb(176, 204, 160); border-width: 2px; border-color: rgb(92, 122, 84); border-radius: 4px; padding: 5px; }
+.note-frame { height: 48px; border-width: 1px; border-color: rgb(120, 150, 108); flex-direction: row; justify-content: space-between; align-items: center; padding: 0 10px; }
+.note-currency { color: rgb(74, 102, 68); font-size: 14px; -unity-font-style: bold; }
+.note-value { color: rgb(36, 56, 34); font-size: 27px; -unity-font-style: bold; }
+.leather { position: absolute; left: 0; right: 0; bottom: 0; height: 58px; background-color: rgb(96, 58, 38); border-top-left-radius: 10px; border-top-right-radius: 10px; border-top-width: 3px; border-top-color: rgb(134, 86, 58); padding: 7px; }
+.leather-seam { height: 60px; border-width: 1px; border-color: rgba(230, 200, 160, 0.4); border-radius: 6px; }
+.money-delta { position: absolute; right: 60px; bottom: 112px; font-size: 24px; -unity-font-style: bold; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8); }
+
+/* ---------- Handy ---------- */
+.phone { position: absolute; right: 60px; bottom: 140px; width: 400px; height: 740px; background-color: var(--surface); border-radius: 36px; border-width: 8px; border-color: rgb(10, 11, 14); padding: 14px 16px; }
+.phone-bar { flex-shrink: 0; flex-direction: row; justify-content: space-between; padding: 0 8px; margin-bottom: 14px; }
+.phone-bar-text { color: var(--text); font-size: 15px; -unity-font-style: bold; }
+.phone-header { flex-shrink: 0; flex-direction: row; align-items: center; margin-bottom: 14px; }
+.phone-header .title { margin-left: 10px; }
+.phone-header .chip { margin-right: 4px; }
+.phone-header .chip .icon { color: var(--accent); }
+.phone-hint { flex-shrink: 0; justify-content: center; margin-top: 8px; }
+.phone-hint .rich-text { color: var(--muted); font-size: 14px; }
+.phone-grid { flex-direction: row; flex-wrap: wrap; justify-content: space-around; padding-top: 20px; }
+.phone-cell { width: 50%; align-items: center; margin-bottom: 26px; }
+.phone-tile { width: 104px; height: 104px; border-radius: 26px; }
+.phone-tile .icon { width: 50px; height: 50px; color: white; }
+.phone-tile-name { color: var(--text); font-size: 15px; margin-top: 8px; }
+.tile-jobs { background-color: rgb(214, 137, 40); }
+.tile-jobs:hover { background-color: rgb(230, 154, 58); }
+.tile-bank { background-color: rgb(46, 142, 92); }
+.tile-bank:hover { background-color: rgb(60, 160, 108); }
+.tile-vehicle { background-color: rgb(52, 112, 186); }
+.tile-vehicle:hover { background-color: rgb(68, 130, 206); }
+.tile-property { background-color: rgb(138, 82, 158); }
+.tile-property:hover { background-color: rgb(156, 98, 176); }
+.badge { position: absolute; right: -6px; top: -6px; min-width: 26px; height: 26px; color: white; font-size: 14px; -unity-font-style: bold; -unity-text-align: middle-center; background-color: rgb(222, 70, 58); border-radius: 13px; padding: 0 6px; }
+.route-name { font-size: 16px; -unity-font-style: bold; margin: 2px 0 2px 6px; }
+.phone-cancel { height: 34px; font-size: 14px; color: var(--bad); background-color: rgba(238, 108, 92, 0.14); }
+.phone-cancel:hover { background-color: rgba(238, 108, 92, 0.28); }
+.balance { color: var(--text); font-size: 34px; -unity-font-style: bold; margin: 4px 0 18px 0; }
+.row { flex-direction: row; justify-content: space-between; align-items: center; padding: 11px 4px; border-bottom-width: 1px; border-bottom-color: rgba(255, 255, 255, 0.08); }
+.row-name { color: var(--text); font-size: 16px; }
+.row-value { font-size: 16px; -unity-font-style: bold; }
 .phone-list { flex-grow: 1; flex-shrink: 1; }
-.phone-list .unity-scroller--vertical { width: 8px; min-width: 8px; margin-left: 6px; border-width: 0; background-color: rgba(0, 0, 0, 0); }
+.phone-list .unity-scroller--vertical { width: 6px; min-width: 6px; margin-left: 8px; border-width: 0; background-color: rgba(0, 0, 0, 0); }
 .phone-list .unity-scroller__low-button, .phone-list .unity-scroller__high-button { display: none; }
-.phone-list .unity-scroller--vertical .unity-slider { margin: 0; width: 8px; min-width: 8px; }
+.phone-list .unity-scroller--vertical .unity-slider { margin: 0; width: 6px; min-width: 6px; }
 .phone-list .unity-base-slider__tracker { background-color: rgba(0, 0, 0, 0); border-width: 0; }
-.phone-list .unity-base-slider__dragger { left: 0; width: 8px; border-width: 0; border-radius: 4px; background-color: rgb(90, 94, 102); }
-.phone-section { color: rgb(255, 210, 110); font-size: 15px; -unity-font-style: bold; margin-top: 8px; }
-.phone-card { background-color: rgb(44, 48, 54); border-radius: 10px; padding: 8px 10px; margin: 5px 0; }
-.phone-card .label-small { white-space: normal; }
-.phone-card Button { height: 30px; margin: 6px 0 0 0; background-color: rgb(52, 120, 70); color: white; border-width: 0; border-radius: 6px; }
-.phone-card .phone-cancel { background-color: rgb(120, 52, 46); }
-.wallet { position: absolute; right: 36px; bottom: -14px; width: 330px; height: 132px; rotate: -2deg; }
-.note { position: absolute; left: 14px; right: 18px; top: 0; height: 110px; background-color: rgb(176, 204, 160); border-width: 2px; border-color: rgb(92, 122, 84); border-radius: 3px; padding: 5px; }
-.note-frame { height: 56px; border-width: 2px; border-color: rgb(120, 150, 108); flex-direction: row; justify-content: space-between; align-items: center; padding: 0 10px; }
-.note-currency { color: rgb(58, 84, 54); font-size: 18px; -unity-font-style: bold; }
-.note-value { color: rgb(36, 56, 34); font-size: 30px; -unity-font-style: bold; }
-.leather { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background-color: rgb(122, 36, 32); border-top-left-radius: 8px; border-top-right-radius: 8px; border-top-width: 3px; border-top-color: rgb(158, 58, 50); padding: 7px; }
-.leather-seam { height: 60px; border-width: 1px; border-color: rgba(230, 190, 160, 0.45); border-radius: 5px; }
+.phone-list .unity-base-slider__dragger { left: 0; width: 6px; border-width: 0; border-radius: 3px; background-color: rgb(90, 96, 108); }

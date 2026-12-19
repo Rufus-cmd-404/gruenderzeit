@@ -5,20 +5,23 @@ using UnityEngine.UIElements;
 
 namespace Gruenderzeit.UI
 {
-    /// <summary>HUD am Bildschirmrand (Uhr, Geld, Bedürfnisse, Fadenkreuz, Hinweise) und Pausemenü.</summary>
+    /// <summary>HUD am Bildschirmrand: Uhr, Bedürfnisse, Aufträge, Geldbörse, Tacho. Dazu das Pausemenü.</summary>
     [RequireComponent(typeof(UIDocument))]
     public sealed class HudController : MonoBehaviour
     {
-        const float ToastSeconds = 3f;
+        const float ToastSeconds = 2.5f;
         const float JobsRefreshSeconds = 0.25f;
 
         [SerializeField] StyleSheet styleSheet;
         [SerializeField] Interactor interactor;
 
-        Label dayLabel, timeLabel, moneyLabel, toastLabel, nightLabel, speedLabel;
-        VisualElement hungerFill, thirstFill, energyFill, menuOverlay, vehiclePanel, fuelFill, conditionFill, promptRow, jobsPanel;
+        Label dayLabel, timeLabel, moneyLabel, moneyDelta, toastLabel, speedLabel;
+        Gauge hunger, thirst, energy, fuel, condition;
+        VisualElement menuOverlay, vehiclePanel, vehicleHint, promptRow, jobsPanel, phoneHint, night;
         string shownPrompt = "";
-        float toastUntil, nextJobsRefresh;
+        bool promptVisible = true, wasDriving, showPhoneHint;
+        float toastUntil, deltaUntil, nextJobsRefresh;
+        long lastBalance, delta;
 
         GameManager Game => GameManager.Instance;
 
@@ -30,39 +33,53 @@ namespace Gruenderzeit.UI
             root.AddToClassList("hud-root");
             root.pickingMode = PickingMode.Ignore;
 
-            var status = Add(root, new VisualElement(), "panel", "status");
-            dayLabel = Add(status, new Label(), "label");
-            timeLabel = Add(status, new Label(), "label");
-            hungerFill = NeedRow(status, "hud.hunger", new Color(0.9f, 0.6f, 0.2f));
-            thirstFill = NeedRow(status, "hud.thirst", new Color(0.3f, 0.6f, 0.95f));
-            energyFill = NeedRow(status, "hud.energy", new Color(0.4f, 0.85f, 0.4f));
+            var status = Ui.Add(root, new VisualElement(), "status");
+            var clock = Ui.Add(status, new VisualElement(), "clock");
+            timeLabel = Ui.Add(clock, new Label(), "clock-time");
+            dayLabel = Ui.Add(clock, new Label(), "clock-day");
+            var needs = Ui.Add(status, new VisualElement(), "gauges");
+            hunger = Ui.Add(needs, new Gauge("food", Ui.Food));
+            thirst = Ui.Add(needs, new Gauge("water", Ui.Water));
+            energy = Ui.Add(needs, new Gauge("energy", Ui.Energy));
 
-            vehiclePanel = Add(root, new VisualElement(), "panel", "vehicle");
-            speedLabel = Add(vehiclePanel, new Label(), "label", "speed");
-            fuelFill = NeedRow(vehiclePanel, "hud.fuel", new Color(0.95f, 0.8f, 0.3f));
-            conditionFill = NeedRow(vehiclePanel, "hud.condition", new Color(0.6f, 0.75f, 0.85f));
-            Ui.SetKeyHints(Add(vehiclePanel, new VisualElement(), "key-row"), Game.T("hud.exit_hint"));
+            vehiclePanel = Ui.Add(root, new VisualElement(), "vehicle");
+            var speed = Ui.Add(vehiclePanel, new VisualElement(), "speed-row");
+            speedLabel = Ui.Add(speed, new Label(), "speed");
+            Ui.Add(speed, new Label(Game.T("hud.kmh")), "speed-unit");
+            var car = Ui.Add(vehiclePanel, new VisualElement(), "gauges");
+            fuel = Ui.Add(car, new Gauge("fuel", Ui.Fuel));
+            condition = Ui.Add(car, new Gauge("wrench", Ui.Condition));
+            vehicleHint = Ui.Add(vehiclePanel, new VisualElement(), "rich");
+            Ui.SetRich(vehicleHint, Game.T("hud.exit_hint"));
 
-            jobsPanel = Add(root, new VisualElement(), "jobs");
+            jobsPanel = Ui.Add(root, new VisualElement(), "jobs");
+            phoneHint = Ui.Add(root, new VisualElement(), "rich", "phone-tip");
+            Ui.SetRich(phoneHint, Game.T("hud.phone_hint"));
+            showPhoneHint = Hints.ShouldShow("phone");
 
-            Add(root, new VisualElement(), "crosshair");
-            promptRow = Add(root, new VisualElement(), "prompt");
-            toastLabel = Add(root, new Label(), "toast");
-            nightLabel = Add(root, new Label(Game.T("hud.night")), "night");
+            Ui.Add(root, new VisualElement(), "crosshair");
+            promptRow = Ui.Add(root, new VisualElement(), "rich", "prompt");
+            var toastRow = Ui.Add(root, new VisualElement(), "toast-row");
+            toastLabel = Ui.Add(toastRow, new Label(), "toast");
+            night = Ui.Add(root, new VisualElement(), "rich", "night");
+            Ui.SetRich(night, Game.T("hud.night"));
 
             // Geldbörse unten rechts: der Geldschein zeigt den Kontostand
-            var wallet = Add(root, new VisualElement(), "wallet");
-            var note = Add(wallet, new VisualElement(), "note");
-            var noteFrame = Add(note, new VisualElement(), "note-frame");
-            Add(noteFrame, new Label(Game.T("currency")), "note-currency");
-            moneyLabel = Add(noteFrame, new Label(), "note-value");
-            var leather = Add(wallet, new VisualElement(), "leather");
-            Add(leather, new VisualElement(), "leather-seam");
+            var wallet = Ui.Add(root, new VisualElement(), "wallet");
+            var note = Ui.Add(wallet, new VisualElement(), "note");
+            var noteFrame = Ui.Add(note, new VisualElement(), "note-frame");
+            Ui.Add(noteFrame, new Label(Game.T("currency")), "note-currency");
+            moneyLabel = Ui.Add(noteFrame, new Label(), "note-value");
+            var leather = Ui.Add(wallet, new VisualElement(), "leather");
+            Ui.Add(leather, new VisualElement(), "leather-seam");
+            moneyDelta = Ui.Add(root, new Label(), "money-delta");
 
             BuildMenu(root);
 
             Game.Message += OnMessage;
             Game.PausedChanged += OnPausedChanged;
+            Game.SimulationReplaced += ResetBalance;
+            ResetBalance();
         }
 
         void OnDestroy()
@@ -70,82 +87,126 @@ namespace Gruenderzeit.UI
             if (Game == null) return;
             Game.Message -= OnMessage;
             Game.PausedChanged -= OnPausedChanged;
+            Game.SimulationReplaced -= ResetBalance;
         }
 
         void BuildMenu(VisualElement root)
         {
-            menuOverlay = Add(root, new VisualElement(), "menu-overlay");
-            var menu = Add(menuOverlay, new VisualElement(), "menu");
-            Add(menu, new Label(Game.T("menu.title")), "menu-title");
-            Add(menu, new Button(() => Game.SetPaused(false)) { text = Game.T("menu.resume") });
-            Add(menu, new Button(Game.SaveGame) { text = Game.T("menu.save") });
-            Add(menu, new Button(() => { Game.LoadGame(); Game.SetPaused(false); }) { text = Game.T("menu.load") });
-            Add(menu, new Label(Game.T("menu.new_game")), "label-small");
-            var row = Add(menu, new VisualElement(), "menu-row");
+            menuOverlay = Ui.Add(root, new VisualElement(), "overlay", "overlay-dark");
+            var menu = Ui.Add(menuOverlay, new VisualElement(), "dialog", "menu");
+            Ui.AddButton(menu, Game.T("menu.resume"), () => Game.SetPaused(false), "btn-main");
+            Ui.AddButton(menu, Game.T("menu.save"), Game.SaveGame);
+            Ui.AddButton(menu, Game.T("menu.load"), () => { Game.LoadGame(); Game.SetPaused(false); });
+            Ui.Add(menu, new Label(Game.T("menu.new_game")), "section");
+            var row = Ui.Add(menu, new VisualElement(), "menu-row");
             foreach (DifficultyLevel level in System.Enum.GetValues(typeof(DifficultyLevel)))
             {
                 var l = level;
-                Add(row, new Button(() => { Game.StartNewGame(l); Game.SetPaused(false); })
-                    { text = Game.T("difficulty." + l.ToString().ToLowerInvariant()) });
+                Ui.AddButton(row, Game.T("difficulty." + l.ToString().ToLowerInvariant()), () => { Game.StartNewGame(l); Game.SetPaused(false); });
             }
-            Add(menu, new Button(Quit) { text = Game.T("menu.quit") });
+            Ui.AddButton(menu, Game.T("menu.quit"), Quit, "menu-quit");
             menuOverlay.style.display = DisplayStyle.None;
         }
+
+        static void Visible(VisualElement e, bool on) => e.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
 
         void Update()
         {
             var s = Game.Sim.State;
             dayLabel.text = Game.T("hud.day", s.Clock.Day);
             timeLabel.text = Format.TimeOfDay(s.Clock.MinuteOfDay);
-            moneyLabel.text = Format.Money(s.Finance.BalanceCents);
-            SetNeed(hungerFill, s.Needs.Hunger);
-            SetNeed(thirstFill, s.Needs.Thirst);
-            SetNeed(energyFill, s.Needs.Energy);
+            hunger.Set(s.Needs.Hunger);
+            thirst.Set(s.Needs.Thirst);
+            energy.Set(s.Needs.Energy);
+            UpdateMoney(s.Finance.BalanceCents);
 
             var vehicle = VehicleController.Driven;
-            vehiclePanel.style.display = vehicle != null ? DisplayStyle.Flex : DisplayStyle.None;
+            Visible(vehiclePanel, vehicle != null);
             if (vehicle != null)
             {
+                if (!wasDriving) Visible(vehicleHint, Hints.ShouldShow("vehicle"));
                 var v = Game.Sim.Vehicle(vehicle.VehicleId);
-                speedLabel.text = Game.T("hud.speed", Mathf.RoundToInt(Mathf.Abs(vehicle.SpeedKmh)));
-                SetNeed(fuelFill, v.FuelLiters / Game.Sim.Definition(v).TankLiters * 100.0);
-                SetNeed(conditionFill, v.Condition * 100.0);
+                speedLabel.text = Mathf.RoundToInt(Mathf.Abs(vehicle.SpeedKmh)).ToString();
+                fuel.Set(v.FuelLiters / Game.Sim.Definition(v).TankLiters * 100.0);
+                condition.Set(v.Condition * 100.0);
             }
+            wasDriving = vehicle != null;
 
+            if (Game.PhoneOpen) showPhoneHint = false;
+            Visible(phoneHint, showPhoneHint);
             if (Time.unscaledTime >= nextJobsRefresh) { nextJobsRefresh = Time.unscaledTime + JobsRefreshSeconds; RefreshJobs(); }
-            string prompt = interactor.Prompt ?? "";
-            if (prompt != shownPrompt) Ui.SetKeyHints(promptRow, shownPrompt = prompt);
-            nightLabel.style.display = Game.Sim.IsDayOver ? DisplayStyle.Flex : DisplayStyle.None;
-            if (Time.unscaledTime > toastUntil) toastLabel.text = "";
+            UpdatePrompt();
+            Visible(night, Game.Sim.IsDayOver);
+            Visible(toastLabel, Time.unscaledTime <= toastUntil);
         }
 
-        /// <summary>Oben rechts: je Auftrag eine Karte mit Ziel, Entfernung und Restzeit, dazu die laufende Renovierung.</summary>
+        void UpdatePrompt()
+        {
+            string prompt = interactor.Prompt ?? "";
+            if (prompt == shownPrompt) return;
+            shownPrompt = prompt;
+            Ui.SetRich(promptRow, prompt);
+            // Ohne Ziel ist es nur der Hinweis zum Gegenstand in der Hand, den man irgendwann kennt
+            promptVisible = prompt.Length > 0 && (interactor.Target != null || Hints.ShouldShow("held"));
+            Visible(promptRow, promptVisible);
+        }
+
+        // ---------- Geld ----------
+
+        void ResetBalance()
+        {
+            lastBalance = Game.Sim.State.Finance.BalanceCents;
+            delta = 0;
+            deltaUntil = 0f;
+        }
+
+        /// <summary>Einnahmen und Ausgaben erscheinen kurz über der Geldbörse statt als Satz.</summary>
+        void UpdateMoney(long balance)
+        {
+            moneyLabel.text = Format.Money(balance);
+            if (balance != lastBalance)
+            {
+                delta = (Time.unscaledTime <= deltaUntil ? delta : 0) + balance - lastBalance;
+                lastBalance = balance;
+                deltaUntil = Time.unscaledTime + ToastSeconds;
+                moneyDelta.text = (delta < 0 ? "-" : "+") + Format.Money(System.Math.Abs(delta));
+                moneyDelta.EnableInClassList("amount-in", delta >= 0);
+                moneyDelta.EnableInClassList("amount-out", delta < 0);
+            }
+            Visible(moneyDelta, Time.unscaledTime <= deltaUntil && delta != 0);
+        }
+
+        // ---------- Aufträge ----------
+
+        /// <summary>Oben rechts: je Auftrag Symbol, Ziel, Entfernung und Restzeit, dazu die laufende Renovierung.</summary>
         void RefreshJobs()
         {
             var sim = Game.Sim;
             jobsPanel.Clear();
-            if (sim.State.Jobs.Active.Count == 0)
-                Ui.SetKeyHints(Add(jobsPanel, new VisualElement(), "job-card", "key-row"), Game.T("hud.phone_hint"));
             foreach (var job in sim.State.Jobs.Active)
             {
                 var target = sim.NextLocation(job);
+                bool pickup = job.AtPickup > 0;
                 var p = interactor.transform.position;
                 float meters = Vector2.Distance(new Vector2(p.x, p.z), new Vector2((float)target.X, (float)target.Z));
-                var card = Add(jobsPanel, new VisualElement(), "job-card");
-                Add(card, new Label(job.AtPickup > 0
-                    ? Game.T("hud.job_pickup_short", job.AtPickup)
-                    : Game.T("hud.job_deliver_short", job.Delivered, job.ItemCount)), "job-step");
-                Add(card, new Label(sim.LocationName(target.Id)), "label");
-                var late = Add(card, new Label(Game.T("hud.job_target", Mathf.RoundToInt(meters), PhoneController.RemainingText(job))), "label-small");
-                if (sim.IsLate(job)) late.AddToClassList("amount-out");
+                var card = Ui.Add(jobsPanel, new VisualElement(), "job");
+                Ui.Add(card, new Icon(pickup ? "pickup" : "deliver"), "job-icon");
+                var texts = Ui.Add(card, new VisualElement());
+                Ui.Add(texts, new Label(sim.LocationName(target.Id)), "job-name");
+                var chips = Ui.Add(texts, new VisualElement(), "chips");
+                Ui.Add(chips, new Label(Game.T("unit.meters", Mathf.RoundToInt(meters))), "job-distance");
+                Ui.AddChip(chips, "jobs", (pickup ? job.ItemCount - job.AtPickup : job.Delivered) + "/" + job.ItemCount);
+                var time = Ui.AddChip(chips, "clock", PhoneController.RemainingText(job));
+                if (sim.IsLate(job)) time.AddToClassList("amount-out");
             }
             foreach (var p in sim.State.Properties)
             {
                 if (!p.Owned || sim.IsPropertyFinished(p.Id)) continue;
-                var card = Add(jobsPanel, new VisualElement(), "job-card");
-                Add(card, new Label(Game.T("property." + p.Id)), "label");
-                Ui.SetBar(Ui.AddBar(card, Game.T("work.cleaning"), new Color(0.3f, 0.6f, 0.95f)), sim.WorkProgress(p.Id, true) * 100, false);
-                Ui.SetBar(Ui.AddBar(card, Game.T("work.renovating"), new Color(0.9f, 0.6f, 0.2f)), sim.WorkProgress(p.Id, false) * 100, false);
+                var card = Ui.Add(jobsPanel, new VisualElement(), "job");
+                Ui.Add(card, new Icon("property"), "job-icon");
+                var bars = Ui.Add(card, new VisualElement(), "job-bars");
+                Ui.SetBar(Ui.AddBar(bars, "cleaning", Ui.Water), sim.WorkProgress(p.Id, true) * 100, false);
+                Ui.SetBar(Ui.AddBar(bars, "renovating", Ui.Food), sim.WorkProgress(p.Id, false) * 100, false);
             }
         }
 
@@ -155,13 +216,7 @@ namespace Gruenderzeit.UI
             toastUntil = Time.unscaledTime + ToastSeconds;
         }
 
-        void OnPausedChanged(bool paused) => menuOverlay.style.display = paused ? DisplayStyle.Flex : DisplayStyle.None;
-
-        VisualElement NeedRow(VisualElement parent, string key, Color color) => Ui.AddBar(parent, Game.T(key), color);
-
-        static void SetNeed(VisualElement fill, double value) => Ui.SetBar(fill, value);
-
-        static T Add<T>(VisualElement parent, T child, params string[] classes) where T : VisualElement => Ui.Add(parent, child, classes);
+        void OnPausedChanged(bool paused) => Visible(menuOverlay, paused);
 
         static void Quit()
         {
